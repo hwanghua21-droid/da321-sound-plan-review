@@ -1,0 +1,276 @@
+{
+ "stage": "full",
+ "estimator": "code/audio/alc1_itd.py (GCC-PHAT, first/last 1.0 s, unmodified)",
+ "itd_rows_read": {
+  "ok": 1009
+ },
+ "control_rows_with_estimate": 928,
+ "orientation": "documented",
+ "orientation_hits_documented_vs_flipped": [
+  1364,
+  5
+ ],
+ "G2": {
+  "agree": 1364,
+  "endpoints": 1370,
+  "rate": 0.9956,
+  "ci95": [
+   0.9905,
+   0.9984
+  ],
+  "estimated_centre": 1,
+  "opposite_side": 5,
+  "not_judged_U_or_missing": 142,
+  "threshold": 0.9,
+  "pass": true
+ },
+ "bands": "p >= 0.8 and 95% Clopper-Pearson lower >= 0.6, at row and clip level",
+ "conflict_clear_rows": {
+  "n": 65,
+  "follows_coords": {
+   "k": 57,
+   "p": 0.8769,
+   "ci95": [
+    0.7718,
+    0.9453
+   ]
+  },
+  "follows_caption": {
+   "k": 0,
+   "p": 0.0,
+   "ci95": [
+    0.0,
+    0.0552
+   ]
+  },
+  "undetermined": {
+   "k": 8,
+   "p": 0.1231,
+   "ci95": [
+    0.0547,
+    0.2282
+   ]
+  }
+ },
+ "conflict_clear_clips": {
+  "n": 57,
+  "follows_coords": {
+   "k": 49,
+   "p": 0.8596,
+   "ci95": [
+    0.7421,
+    0.9374
+   ]
+  },
+  "follows_caption": {
+   "k": 0,
+   "p": 0.0,
+   "ci95": [
+    0.0,
+    0.0627
+   ]
+  },
+  "undetermined": {
+   "k": 8,
+   "p": 0.1404,
+   "ci95": [
+    0.0626,
+    0.2579
+   ]
+  }
+ },
+ "conflict_boundary_rows": {
+  "n": 16,
+  "follows_coords": {
+   "k": 0,
+   "p": 0.0,
+   "ci95": [
+    0.0,
+    0.2059
+   ]
+  },
+  "follows_caption": {
+   "k": 0,
+   "p": 0.0,
+   "ci95": [
+    0.0,
+    0.2059
+   ]
+  },
+  "undetermined": {
+   "k": 16,
+   "p": 1.0,
+   "ci95": [
+    0.7941,
+    1.0
+   ]
+  }
+ },
+ "conflict_all_rows": {
+  "n": 81,
+  "follows_coords": {
+   "k": 57,
+   "p": 0.7037,
+   "ci95": [
+    0.5919,
+    0.8001
+   ]
+  },
+  "follows_caption": {
+   "k": 0,
+   "p": 0.0,
+   "ci95": [
+    0.0,
+    0.0445
+   ]
+  },
+  "undetermined": {
+   "k": 24,
+   "p": 0.2963,
+   "ci95": [
+    0.1999,
+    0.4081
+   ]
+  }
+ },
+ "by_split_clear_rows": {
+  "test": {
+   "n": 48,
+   "follows_coords": {
+    "k": 42,
+    "p": 0.875,
+    "ci95": [
+     0.7475,
+     0.9527
+    ]
+   },
+   "follows_caption": {
+    "k": 0,
+    "p": 0.0,
+    "ci95": [
+     0.0,
+     0.074
+    ]
+   },
+   "undetermined": {
+    "k": 6,
+    "p": 0.125,
+    "ci95": [
+     0.0473,
+     0.2525
+    ]
+   }
+  },
+  "val": {
+   "n": 17,
+   "follows_coords": {
+    "k": 15,
+    "p": 0.8824,
+    "ci95": [
+     0.6356,
+     0.9854
+    ]
+   },
+   "follows_caption": {
+    "k": 0,
+    "p": 0.0,
+    "ci95": [
+     0.0,
+     0.1951
+    ]
+   },
+   "undetermined": {
+    "k": 2,
+    "p": 0.1176,
+    "ci95": [
+     0.0146,
+     0.3644
+    ]
+   }
+  }
+ },
+ "row_class": {
+  "test:7": "follows_coords",
+  "test:11": "follows_coords",
+  "test:19": "follows_coords",
+  "test:44": "follows_coords",
+  "test:76": "undetermined",
+  "test:77": "follows_coords",
+  "test:85": "follows_coords",
+  "test:86": "follows_coords",
+  "test:105": "follows_coords",
+  "test:114": "follows_coords",
+  "test:117": "undetermined",
+  "test:124": "follows_coords",
+  "test:130": "follows_coords",
+  "test:134": "follows_coords",
+  "test:156": "follows_coords",
+  "test:169": "follows_coords",
+  "test:177": "follows_coords",
+  "test:200": "follows_coords",
+  "test:213": "follows_coords",
+  "test:225": "follows_coords",
+  "test:256": "undetermined",
+  "test:277": "follows_coords",
+  "test:281": "undetermined",
+  "test:324": "follows_coords",
+  "test:337": "follows_coords",
+  "test:353": "follows_coords",
+  "test:365": "follows_coords",
+  "test:387": "follows_coords",
+  "test:396": "undetermined",
+  "test:409": "follows_coords",
+  "test:431": "undetermined",
+  "test:435": "follows_coords",
+  "test:450": "follows_coords",
+  "test:456": "follows_coords",
+  "test:463": "follows_coords",
+  "test:484": "follows_coords",
+  "test:525": "follows_coords",
+  "test:532": "follows_coords",
+  "test:554": "follows_coords",
+  "test:565": "follows_coords",
+  "test:568": "follows_coords",
+  "test:574": "undetermined",
+  "test:607": "follows_coords",
+  "test:609": "undetermined",
+  "test:622": "follows_coords",
+  "test:658": "undetermined",
+  "test:660": "undetermined",
+  "test:677": "undetermined",
+  "test:682": "follows_coords",
+  "test:708": "undetermined",
+  "test:709": "undetermined",
+  "test:713": "follows_coords",
+  "test:717": "undetermined",
+  "test:721": "undetermined",
+  "test:748": "follows_coords",
+  "test:793": "follows_coords",
+  "test:812": "follows_coords",
+  "val:5": "follows_coords",
+  "val:6": "follows_coords",
+  "val:38": "undetermined",
+  "val:59": "undetermined",
+  "val:108": "undetermined",
+  "val:109": "follows_coords",
+  "val:111": "follows_coords",
+  "val:123": "undetermined",
+  "val:129": "follows_coords",
+  "val:131": "undetermined",
+  "val:188": "undetermined",
+  "val:191": "follows_coords",
+  "val:221": "undetermined",
+  "val:227": "undetermined",
+  "val:243": "follows_coords",
+  "val:268": "follows_coords",
+  "val:279": "follows_coords",
+  "val:280": "follows_coords",
+  "val:287": "follows_coords",
+  "val:302": "follows_coords",
+  "val:353": "follows_coords",
+  "val:359": "follows_coords",
+  "val:379": "undetermined",
+  "val:444": "follows_coords"
+ },
+ "verdict": "A_AUDIO_FOLLOWS_COORDINATES"
+}
