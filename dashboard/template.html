@@ -1,0 +1,1187 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sound Plan Review</title>
+<meta name="claude:search" content="An offline review dashboard for a public spatial-audio dataset. It tells a short step-by-step story about examples whose caption and position data point in opposite directions, then lets a reviewer sort examples by a time budget, open one example, record decisions and report scores with and without the flagged examples. A light page with blue, orange and green arrows, unit charts and bar charts; a data-quality audit and review queue.">
+<style>
+:root{
+  --page:#f4f6f9; --surface:#ffffff; --ink:#14181f; --ink2:#5a6372; --line:#d5dae3; --track:#e9edf3;
+  --caption:#257de0; --reference:#f47230; --audio:#00b894; --neutral:#9aa3b2; --dark:#14181f;
+  --warn-bg:#fff4e0; --warn-line:#f0c27a; --ok-bg:#e6f7f2; --ok-line:#8ed8c4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+header{background:var(--dark);color:#fafaf7;padding:14px 28px;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700}
+header .sub{color:#c7cedb;font-size:14px}
+header .proto{margin-left:auto;border:1px solid #6d7686;border-radius:999px;padding:2px 12px;font-size:13px;color:#e6e9ef}
+nav{background:var(--surface);border-bottom:1px solid var(--line);padding:0 22px;display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:13px 16px 10px;font:inherit;font-size:16px;color:var(--ink2);cursor:pointer}
+nav .tabsep{align-self:center;font-size:13px;color:var(--ink2);margin:0 4px 0 18px;letter-spacing:.04em}
+nav button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--caption)}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--caption);outline-offset:2px}
+.bar{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 28px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--ink2)}
+select,input[type=number],input[type=text],textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+main{max-width:1500px;margin:0 auto;padding:22px 28px 60px}
+h2{font-size:22px;margin:6px 0 6px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 10px}
+.muted{color:var(--ink2)}
+.small{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.tile .v{font-size:30px;font-weight:700;line-height:1.1}
+.tile .l{color:var(--ink2);font-size:14px;margin-top:4px}
+.funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:16px;overflow:hidden}
+.funnel>div{padding:14px 18px;border-left:1px solid var(--line)}
+.funnel>div:first-child{border-left:0}
+@media(max-width:1000px){.funnel{grid-template-columns:1fr}.funnel>div{border-left:0;border-top:1px solid var(--line)}}
+.brow{display:grid;grid-template-columns:minmax(150px,38%) 1fr minmax(96px,auto);gap:12px;align-items:center;margin:9px 0}
+.brow .bl{font-size:14px}
+.brow .bt{height:14px;background:var(--track);border-radius:0 4px 4px 0;position:relative}
+.brow .bf{height:14px;border-radius:0 4px 4px 0;min-width:2px;background:var(--caption)}
+.brow .bf.ref{background:var(--reference)} .brow .bf.aud{background:var(--audio)} .brow .bf.neu{background:var(--neutral)}
+.brow .bv{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.brow .bv span{color:var(--ink2)}
+.seg{display:flex;height:22px;gap:2px;margin:10px 0 6px}
+.seg>div{height:22px;min-width:3px}
+.seg>div:first-child{border-radius:4px 0 0 4px}.seg>div:last-child{border-radius:0 4px 4px 0}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--ink2);margin:4px 0 8px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--caption)}
+.sw.ref{background:var(--reference)}.sw.aud{background:var(--audio)}.sw.neu{background:var(--neutral)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-weight:600;color:var(--ink2);font-size:14px}
+tr.pick{cursor:pointer}
+tr.pick:hover{background:#f1f5fb}
+tr.out td{color:#8b93a1}
+tr.cut td{border-bottom:2px solid var(--ink);}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;border:1px solid var(--line);white-space:nowrap}
+.badge.flag{background:var(--warn-bg);border-color:var(--warn-line);color:#7a4a00}
+.badge.aud{background:var(--ok-bg);border-color:var(--ok-line);color:#0b5b49}
+.badge.dec{background:#eaf1fc;border-color:#b9d1f3;color:#16467f}
+button.btn{font:inherit;padding:8px 14px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--ink)}
+button.btn:hover{background:#f1f5fb}
+button.btn.on{border-color:var(--caption);background:#eaf1fc;font-weight:600}
+button.btn.danger{color:#a12622}
+.kv{display:grid;grid-template-columns:150px 1fr 1fr;gap:6px 12px;margin:12px 0;font-size:15px}
+.kv .h{color:var(--ink2);font-size:13px}
+.kv .k{color:var(--ink2);font-size:14px}
+.capsay{font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--caption)}
+.dot.ref{background:var(--reference)}.dot.aud{background:var(--audio)}.dot.neu{background:var(--neutral)}
+.caption{font-size:21px;line-height:1.35;margin:4px 0 2px}
+.caption mark{background:#dbe9fb;border-bottom:2px solid var(--caption);color:inherit;padding:0 2px;border-radius:3px}
+.note{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px;padding:10px 14px;margin-top:10px}
+.note.ok{border-color:var(--ok-line);background:var(--ok-bg)}
+.note.plain{border-color:var(--line);background:#f7f9fc}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+code{background:#eef1f6;border-radius:4px;padding:1px 6px;font-size:13px}
+svg text{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--ink2)}
+#tip{position:fixed;pointer-events:none;background:var(--dark);color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;display:none;z-index:10;max-width:320px}
+.hide{display:none}
+.gloss{background:#fbfcfe;border-bottom:1px solid var(--line);padding:8px 28px;display:flex;gap:28px;flex-wrap:wrap;font-size:15px;color:var(--ink2)}
+.gloss b{color:var(--ink);margin-right:6px}
+.lim td:first-child{font-weight:600;width:27%}
+.kinds td:first-child{font-weight:600;width:16%}.kinds td:last-child{width:33%}.kinds td,.kinds th{padding:6px 10px}
+.gloss.hide{display:none}
+.qres h3{font-size:18px;margin:0 0 10px}.qsub{font-size:14px;font-weight:600;margin:0 0 4px}
+.qrow{display:grid;grid-template-columns:minmax(200px,30%) minmax(170px,24%) 1fr 116px;gap:12px;align-items:center;padding:4px 6px;margin:0 -6px;border-radius:6px;font-size:14px;cursor:pointer}
+.qrow:hover{background:#f1f4f9}.qrow.on .qn{font-weight:700}.qrow .qneed{color:var(--ink2);font-size:13px}
+.qrow .bt{height:14px;background:var(--track);border-radius:0 4px 4px 0}.qrow .bf{height:14px;border-radius:0 4px 4px 0;min-width:2px;background:var(--caption)}.qrow .bf.neu{background:var(--neutral)}
+.qrow .bv{white-space:nowrap;font-variant-numeric:tabular-nums}.qrow .bv span{color:var(--ink2)}
+@media(max-width:760px){.qrow{grid-template-columns:1fr auto}.qrow .qneed{grid-column:1 / -1;margin-top:-6px}.qrow .bt{grid-column:1 / -1}}
+.mflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:8px 0 16px}
+.mflow>div{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px 11px;font-size:14px;line-height:1.45}
+.mflow>div small{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin-bottom:3px}
+.mflow>div+div::before{content:'→';position:absolute;left:-19px;top:50%;transform:translateY(-50%);color:var(--ink2);font-size:16px}
+@media(max-width:1000px){.mflow{grid-template-columns:1fr;gap:10px}.mflow>div+div::before{display:none}}
+.lim td:nth-child(2){width:19%}
+ul{margin:6px 0 10px 20px;padding:0}
+
+/* ---------- story ---------- */
+.story{display:grid;grid-template-columns:minmax(320px,5fr) minmax(420px,7fr);column-gap:36px;row-gap:12px;align-items:center;min-height:520px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 40px}
+@media(max-width:1000px){.story{grid-template-columns:1fr;padding:22px}}
+.whofor{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.whofor>div{padding:10px 18px;font-size:16px;line-height:1.35}
+.whofor>div+div{border-left:1px solid var(--line)}
+.whofor small{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-bottom:2px}
+@media(max-width:1000px){.whofor{grid-template-columns:1fr}.whofor>div+div{border-left:0;border-top:1px solid var(--line)}}
+.steps{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.steps button{font:inherit;font-size:14px;padding:6px 13px 6px 7px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer}
+.steps button b{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--track);color:var(--ink);margin-right:7px;font-size:13px}
+.steps button.done{color:var(--ink)}
+.steps button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps button.on b{background:#fff;color:var(--ink)}
+.steps .sarr{color:var(--neutral);font-size:16px}
+.steps .sp{flex:1}
+body.focus header,body.focus #tabs,body.focus .bar,body.focus .gloss,body.focus .whofor{display:none}
+body.focus main{padding-top:14px}
+@media (max-height:820px){
+  main{padding-top:12px;padding-bottom:24px}
+  .whofor>div{padding:6px 14px;font-size:14px}.whofor{margin-bottom:8px}
+  .steps{margin-bottom:8px}.steps button{padding:4px 11px 4px 5px;font-size:14px}
+  .story{padding:14px 30px;min-height:0;column-gap:28px;row-gap:8px}
+  .story .quest{font-size:20px;margin-bottom:8px}.story .how{padding:7px 12px;font-size:15px}
+  .story h2{font-size:25px;margin-bottom:9px}.story p.lead{font-size:17px;margin-bottom:7px}.story p.fine{font-size:14px;margin-top:6px}
+  .stage{max-width:460px}.stage.sm{max-width:430px}.stage.sideg{max-width:520px}.stage.sideg+p.fine{margin:2px 0 6px 46px!important;font-size:13.5px}.stage.lanes{max-width:500px}.stage.gains{max-width:470px}
+  .says{font-size:16px;gap:3px}.gauge{margin-top:38px}.gauge .gm{font-size:17px;top:-30px}
+  .fbox{padding:8px 12px;font-size:15px}.flow .fbox{font-size:14px}.anat{gap:8px}.ibox{padding:8px 11px;font-size:14px}
+  .waffle{grid-template-columns:repeat(auto-fill,12px);gap:2px}.waffle i{width:12px;height:12px}
+  .dirs{margin-top:8px}.brow{margin:5px 0}
+  .probs{gap:8px}.prob{padding:8px 14px}.prob p{font-size:15.5px}
+  .strip{gap:16px;flex-wrap:nowrap}.strip .gh{font-size:14px}.strip .gh b{font-size:19px}.strip .dots{max-width:310px;gap:3px}.strip .dots i{width:11px;height:11px}
+  .acts.row button{padding:8px 12px}
+  .snav{padding:6px 4px 8px;margin-top:6px}.snav .go{padding:8px 18px;font-size:16px}
+  .trail{font-size:14px;padding-top:7px}.trail .tb{padding:3px 10px}.trail .tb b{font-size:18px}.trail .ta{margin:0 6px}
+}
+.steps button.mode{border-radius:8px;padding:6px 14px;color:var(--ink)}
+body.focus #s_mode{display:none}
+.onep{margin-bottom:16px}
+.onep .story{min-height:0}
+.anat{display:grid;gap:12px;max-width:620px}
+.fbox{border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:16px;line-height:1.4;background:#fff}
+.fbox small{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-bottom:4px}
+.fbox.proc{background:#f4f6f9}
+.fbox.c{border-left:6px solid var(--caption)}.fbox.r{border-left:6px solid var(--reference)}.fbox.a{border-left:6px solid var(--audio)}
+.fbox mark{background:#dbe9fb;border-bottom:2px solid var(--caption);color:inherit;padding:0 2px;border-radius:3px}
+.flow{display:grid;grid-template-columns:1fr 24px 1fr 24px 1fr;gap:8px 0;align-items:stretch}
+.flow .fbox{font-size:15px}
+.farr{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink2)}
+.fnote{grid-column:1 / -1;font-size:14px;color:var(--ink2);padding:2px 0 2px 8px}
+.ftag{display:inline-block;margin-top:7px;border-radius:999px;padding:1px 10px;font-size:15px;border:1px solid var(--line)}
+.ftag.bad{background:var(--warn-bg);border-color:var(--warn-line);color:#7a4a00}.ftag.ok{background:var(--ok-bg);border-color:var(--ok-line);color:#0b5b49}
+.dirs{margin-top:14px;max-width:745px}.dirs .dh{font-size:14px;color:var(--ink2);margin-bottom:2px}
+.probs{display:grid;gap:12px}
+.prob{display:grid;grid-template-columns:236px 1fr;gap:18px;align-items:center}
+.prob .pic{display:flex;flex-direction:column;align-items:flex-start}
+.prob svg text.pl{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--ink2);letter-spacing:.06em;text-transform:uppercase}
+.prob svg text.pv{font:700 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--ink)}
+.pcap{font-size:14px;color:var(--ink2);margin-top:6px}
+.mdir text{font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--ink2)}
+.mdir{display:block;margin:5px 0 1px}
+.idea{display:grid;grid-template-columns:1fr 24px auto 24px auto;align-items:stretch;max-width:660px}
+.ibox{border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:15px;line-height:1.35;background:#fff}
+.ibox small{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-bottom:4px}
+.ibox.ai{background:var(--dark);color:#fff;border-color:var(--dark);display:flex;flex-direction:column;justify-content:center}
+.ibox.ai small{color:#c7cedb}
+.fbox.ic{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}
+.motionrow{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--ink2);max-width:590px;margin:2px auto 0}
+.motionbtn,.linkbtn{font:inherit;font-size:14px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.prob{border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.prob p{margin:0;font-size:17px;line-height:1.45}
+.ptag{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-bottom:4px}
+.mini{display:grid;grid-template-columns:48px 1fr;gap:6px 10px;align-items:center;margin-top:10px;font-size:13px;color:var(--ink2)}
+.mini .bb{height:14px;background:var(--track);border-radius:0 4px 4px 0}.mini .bb>div{height:14px;background:var(--ink);border-radius:0 4px 4px 0;min-width:3px}
+.acts.row{grid-template-columns:repeat(3,1fr);max-width:none;margin-top:10px}
+.acts.row button{padding:11px 14px}.acts.row button b{font-size:16px}.acts.row button span{font-size:14px}
+.story .kick{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-bottom:6px}
+.story h2{font-size:30px;line-height:1.17;margin:0 0 12px;letter-spacing:-.01em}
+.story .quest{font-size:23px;line-height:1.25;font-weight:600;margin:0 0 10px}
+.story .how{border-left:4px solid var(--neutral);background:#f4f6f9;border-radius:0 8px 8px 0;padding:9px 14px;font-size:16px;line-height:1.4;max-width:34em}
+.story .how small{display:block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-bottom:2px}
+.story p.lead{font-size:19px;line-height:1.42;max-width:30em;margin:0 0 10px}
+.story p.fine{font-size:15px;color:var(--ink2);max-width:40em;margin:10px 0 0}
+.qcard{border:1px solid var(--line);border-left:5px solid var(--caption);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:19px;line-height:1.4;background:#fbfcfe;max-width:30em}
+.qcard small{display:block;color:var(--ink2);font-size:13px;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase}
+.qcard mark{background:#dbe9fb;border-bottom:2px solid var(--caption);color:inherit;padding:0 2px;border-radius:3px}
+.gauge{margin:40px 40px 0}
+.gauge .gt{position:relative;height:18px;background:var(--track);border-radius:9px}
+.gauge .gf{position:absolute;left:0;top:0;height:18px;border-radius:9px 4px 4px 9px;background:var(--ink)}
+.gauge .gm{position:absolute;top:-34px;transform:translateX(-100%);font-weight:700;font-size:20px;white-space:nowrap;padding-right:2px}
+.gauge .gk{position:absolute;top:-8px;width:2px;height:34px;background:var(--ink);transform:translateX(-1px)}
+.gauge .gl{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);margin-top:6px}
+.waffle{display:grid;grid-template-columns:repeat(auto-fill,13px);gap:3px;justify-content:start;max-width:745px}
+.waffle i{width:13px;height:13px;border-radius:2px;background:#cbd2dc;display:block}
+.waffle i.f{background:var(--ink);cursor:pointer}
+.waffle i.f:hover{outline:2px solid var(--caption);outline-offset:1px}
+.strip{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin-top:2px}
+.strip .grp{display:flex;flex-direction:column;gap:6px}
+.strip .gh{font-size:15px}.strip .gh b{font-size:24px;margin-right:6px}
+.strip .dots{display:flex;gap:3px;flex-wrap:wrap;max-width:318px;min-height:14px}
+.strip .dots i{width:12px;height:12px;border-radius:50%;display:block;background:var(--audio)}
+.strip .dots i.neu{background:var(--neutral)}
+.strip .dots i.none{background:none;border:2px solid var(--caption);width:12px;height:12px}
+.big2{display:grid;grid-template-columns:150px 1fr;gap:10px 16px;align-items:center;margin:8px 0 4px}
+.big2 .bn{font-size:44px;font-weight:700;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.big2 .bb{height:34px;background:var(--track);border-radius:0 6px 6px 0}
+.big2 .bb>div{height:34px;background:var(--ink);border-radius:0 6px 6px 0;min-width:3px}
+.big2 .bl2{grid-column:2;font-size:16px;color:var(--ink2);margin:-4px 0 14px}
+.acts{display:grid;gap:12px;max-width:520px}
+.acts button{font:inherit;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:18px;color:var(--ink)}
+.acts button:hover{background:#f1f5fb;border-color:var(--caption)}
+.acts button b{display:block;font-size:19px}.acts button span{color:var(--ink2);font-size:15px}
+.snav{display:flex;align-items:center;gap:14px;margin:10px 0 0;padding:8px 4px 10px;position:sticky;bottom:0;z-index:5;background:var(--page)}
+.snav .pips{display:flex;gap:8px;margin:0 auto}
+.snav .pips button{width:34px;height:8px;border-radius:4px;border:0;background:#cfd6e1;cursor:pointer;padding:0}
+.snav .pips button.on{background:var(--ink)}
+.snav .go{font:inherit;font-size:17px;padding:10px 22px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.snav .go.next{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.snav .go[disabled]{opacity:.35;cursor:default}
+.stage{max-width:570px;display:block;margin:0 auto}
+.stage.sm{max-width:520px}
+.stage.sideg{max-width:700px;margin:0}
+.stage text{font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--ink)}
+.stage text.snd{paint-order:stroke;stroke:#f4f6f9;stroke-width:5px;stroke-linejoin:round}
+.says{display:grid;gap:6px;font-size:18px;margin:0 0 4px 8px}
+.says i{display:inline-block;width:26px;height:7px;border-radius:4px;margin-right:10px;vertical-align:3px}
+.says i.rnd{width:14px;height:14px;border-radius:50%;margin:0 16px 0 6px;vertical-align:-1px}
+.stage text.ax{font-size:15px;fill:var(--ink2)}
+.stage.gains{max-width:560px}
+.stage text.lab{stroke:#fff}
+.stage text.side{font-size:15px;fill:var(--ink2);letter-spacing:.08em;font-weight:600}
+.stage.gains text,.stage.gains text.ax{font-size:17px}
+.stage.top text,.stage.top text.ax,.stage.top text.side{font-size:17px}.stage.top text.k{font-size:19px;fill:var(--ink)}
+.stage.gains text.key{font-weight:700;fill:var(--ink)}
+.stage.lanes{max-width:640px;margin:0}
+.stage.lanes text{font-size:17px}.stage.lanes text.lw{font-size:16px;fill:var(--ink2)}.stage.lanes text.side{font-size:15px}
+.matchrow{display:inline-block;vertical-align:middle;margin:0 10px 4px 0}.matchrow .ftag{margin-top:2px;font-size:15px;padding:3px 12px}
+.detailrow{display:inline-block;vertical-align:middle;margin:0 0 4px}
+.linkbtn:hover,.motionbtn:hover{background:#f1f5fb}
+.trail{grid-column:1 / -1;align-self:end;display:flex;align-items:center;flex-wrap:wrap;gap:6px 0;border-top:1px solid var(--line);padding-top:9px;font-size:15px;color:var(--ink2)}
+.trail .tl{font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-right:14px}
+.trail .tb{display:inline-flex;align-items:baseline;gap:8px;padding:3px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.trail .tb b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.trail .tb.now{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
+.trail .ta{margin:0 9px;color:var(--neutral);font-size:18px}
+.pair{display:grid;gap:3px;width:206px}
+.pair .pt{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-bottom:2px}
+.pair .pl{font-size:15px;color:var(--ink2)}.pair .pl b{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pair .pb{height:16px;background:var(--track);border-radius:0 4px 4px 0;margin-bottom:8px}.pair .pb>div{height:16px;background:var(--ink);border-radius:0 4px 4px 0;min-width:3px}
+.pair .psc{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-top:-6px}
+.chip{display:inline-block;margin-left:8px;border-radius:999px;padding:1px 10px;font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;border:1px solid var(--neutral);color:var(--ink2);background:#fff}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip.dash{border-style:dashed}
+details.more{margin-top:10px;max-width:40em}
+details.more summary{cursor:pointer;display:inline-block;list-style:none;font-size:14px;font-weight:600;color:var(--ink2);border:1px dashed var(--neutral);border-radius:999px;padding:2px 12px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:before{content:"+ "}details.more[open] summary:before{content:"– "}
+details.more>div{margin-top:6px;font-size:15px;line-height:1.45;color:var(--ink2)}
+.pair.off{width:230px}
+.strip .gs{font-size:13px;color:var(--ink2)}
+.brow.sc{margin:-4px 0 0}.bsc{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.flow{row-gap:18px}
+.whob.one{grid-template-columns:1fr}
+.story.start .mdir{width:260px;height:52px}
+.story.start .why li .chip{margin-left:10px;white-space:nowrap}
+.dirs .brow{grid-template-columns:minmax(150px,38%) 1fr 140px}.dirs .brow .bv{text-align:right}
+.errs text{font-size:14px}.errs text.cnt{fill:var(--ink);font-variant-numeric:tabular-nums}.errs text.end{font-size:14px}
+/* opening screen: the problem and why it matters */
+.story.start h2{font-size:38px;line-height:1.12;margin:4px 0 14px}.story.start .anat{max-width:none}
+.story.start .why{margin:0 0 6px;padding:0;list-style:none;display:grid;gap:7px}
+.story.start .why li{display:grid;grid-template-columns:104px 1fr;gap:10px;font-size:17.5px;line-height:1.4;align-items:baseline}
+.story.start .why li b{font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.opp{display:flex;align-items:center;gap:10px;margin:6px 0 6px 58px;font-size:17px;font-weight:700}.opp:before,.opp:after{content:"";height:1px;background:var(--line);flex:0 0 26px}
+.whob{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.whob>div,.road>div{border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:16px;line-height:1.35;background:#fff}
+.whob small,.road small{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.road>div{background:#f4f6f9;border-color:#e3e7ee}
+.steps button.st b{display:none}.steps button.st{padding-left:13px}
+@media(max-width:1420px){.steps{gap:2px}.steps button{padding:5px 9px 5px 5px}.steps button b{margin-right:5px}.steps button.st{padding-left:10px}.steps .sarr{font-size:13px}.steps button.mode{padding:5px 10px}}
+/* step 8: the review tool in small */
+.dm4{margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.dmb,.dmd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px}.dmb{margin:0 0 6px}.dmd{margin:4px 0 4px}
+.dmb button,.dmd button{font:inherit;font-size:15px;padding:5px 14px;border:1px solid var(--neutral);border-radius:999px;background:#fff;cursor:pointer;color:var(--ink)}
+.dmb button.on,.dmd button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.dmb button:hover,.dmd button:hover{border-color:var(--ink)}
+.dml{margin:0 0 8px}.dml td,.dml th{padding:3px 8px;font-size:14px}
+.dmh{display:flex;justify-content:space-between;align-items:center;gap:10px}.dmh .linkbtn{text-transform:none;letter-spacing:0;font-weight:400;font-size:14px;padding:2px 10px}.dml tr.dpick{cursor:pointer}.dml tr.dpick:hover{background:#f1f5fb}.dml tr.dpick.on{background:#eef2f8;box-shadow:inset 3px 0 0 var(--ink)}
+.dmcap{font-size:16px;margin:0 0 2px}.dmcap mark{background:#dbe8fb;border-radius:3px;padding:0 2px}
+.dmt{margin:3px 0 4px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:5px 12px}
+.dmr{display:flex;gap:12px;align-items:baseline;line-height:1.3;margin:1px 0}.dmr b{font-size:19px;min-width:56px;font-variant-numeric:tabular-nums}.dmr span{font-size:14px;color:var(--ink2)}
+.dmr.chg span{color:var(--ink);font-weight:600}
+/* All the numbers: flow diagram and heatmap */
+.flow text{font-size:14px;fill:var(--ink2)}.flow text .n{font-size:17px;font-weight:700;fill:var(--ink)}
+.heats{display:flex;gap:22px 26px;flex-wrap:wrap;margin:6px 0 4px}.heatp .ht{font-weight:600;margin-bottom:4px}
+.heat{display:grid;grid-template-columns:auto repeat(3,62px);gap:2px;font-size:14px;align-items:stretch}
+.heat .hh{color:var(--ink2);text-align:center;padding:0 2px 3px;font-size:13px}.heat .hr{color:var(--ink2);padding:0 8px 0 0;display:flex;align-items:center;font-size:13px}
+.heat .hv{height:46px;display:flex;align-items:center;justify-content:center;border-radius:3px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid #e3e7ee}
+.heat .hv.opp{outline:3px solid var(--ink);outline-offset:-3px}
+table.charts td,table.charts th{font-size:14px;padding:6px 8px}
+@media(max-width:1000px){.story{grid-template-columns:minmax(0,1fr)}.story>div,.card{min-width:0;max-width:100%;overflow-x:auto}}
+@media(max-width:700px){main{padding-left:16px;padding-right:16px}.story{padding:18px 16px}.story h2{font-size:24px}}
+#savebox{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#savebox .sb{background:#fff;color:var(--ink);border-radius:10px;padding:16px;max-width:720px;width:100%;display:grid;gap:10px;box-sizing:border-box}
+#savebox p{margin:0;font-size:14px}
+#savebox textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;box-sizing:border-box;background:#fff;color:var(--ink)}
+</style>
+
+<header>
+  <h1>Sound Plan Review</h1>
+  <span class="sub">One problem in a public set of sound examples (BEWO-1M): some captions and sounds point in opposite directions · works offline</span>
+  <span class="proto" title="For people who build, test or teach with sound test sets: which examples to check first, and which score to report.">A review tool for sound test sets</span>
+</header>
+<nav id="tabs"></nav>
+<div class="bar"><label for="split">Set</label>
+  <select id="split"></select><span id="splitinfo"></span></div>
+<div class="gloss"><span><i class="sw"></i><b>Caption</b> the sentence that describes the sound</span><span><i class="sw ref"></i><b>Position data</b> where the sound was placed: start and end</span><span><i class="sw aud"></i><b>Sound</b> the audio file, measured by a program</span></div>
+<main id="main"></main>
+<div id="tip" role="tooltip"></div>
+<script id="payload" type="application/json">{}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById('payload').textContent);
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NAME = {1:'left', 2:'front left', 3:'front', 4:'front right', 5:'right'};
+const NOMINAL = {1:180, 2:135, 3:90, 4:45, 5:0};
+const SIDEWORD = {L:'left', R:'right', C:'centre', U:'too quiet to judge', '':'not measured'};
+const DEC = {caption:'Caption does not match the sound', reference:'Position data does not match the sound',
+             both:'Both or unclear', ok:'No problem', unsure:'Cannot tell'};
+const TABS = [['story','The problem, explained'],['overview','All the numbers'],['queue','Review list'],['evidence','One example'],['decisions','My decisions'],['report','Report'],['method','Method']];
+const SPLITNAME = {test:'Test', val:'Validation'};
+const MOTION_OK = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const state = {tab:'story', scene:-1, onepage:false, motion:true, focus:false, detail:false, demoMin:30, demoKey:null, split:'test', budgetMin:30, secPerRow:30, order:'check', show:'all', group:'all',
+               cur:null, decisions:{}, reviewer:'R1', audioLocal:null};
+const STORE = 'sound_plan_review_decisions_v2';
+function loadStore(){ try{ const t = localStorage.getItem(STORE); if(t){ const o = JSON.parse(t); state.decisions = o.decisions || {}; state.reviewer = o.reviewer || 'R1'; } }catch(e){} }
+function saveStore(){ try{ localStorage.setItem(STORE, JSON.stringify({decisions:state.decisions, reviewer:state.reviewer})); }catch(e){} }
+const key = r => r.s + ':' + r.i;
+const rowsOf = s => D.rows.filter(r => r.s === s);
+const pct = (k, n, d) => n ? (100 * k / n).toFixed(d == null ? 1 : d) + '%' : '–';
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const clipCount = rs => new Set(rs.map(r => r.clip)).size;
+
+/* ---------- small chart helpers ---------- */
+function bar(label, value, max, text, cls, tip){
+  const w = max > 0 ? Math.max(0, Math.min(100, 100 * value / max)) : 0;
+  return `<div class="brow" data-tip="${esc(tip || (label + ': ' + text.replace(/<[^>]+>/g,'')))}"><div class="bl">${label}</div><div class="bt"><div class="bf ${cls||''}" style="width:${w}%"></div></div><div class="bv">${text}</div></div>`;
+}
+function tips(){
+  const tip = $('#tip');
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.addEventListener('mousemove', e => { tip.textContent = el.getAttribute('data-tip'); tip.style.display = 'block';
+      tip.style.left = Math.min(window.innerWidth - 340, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+    el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  });
+}
+
+/* ---------- orders ---------- */
+function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function audioMismatch(r){ let n = 0; for(const e of [0,1]){ const c = r.cs[e], m = r.ts ? r.ts[e] : ''; if(c !== 'C' && (m === 'L' || m === 'R') && m !== c) n++; } return n; }
+const ORDERS = {
+  check:  {name:'Flagged first', needs:'caption and position data', f:rs => rs.slice().sort((a,b) => (b.cf - a.cf) || (b.be - a.be) || (a.i - b.i))},
+  model:  {name:'The predictor\'s order', needs:'caption only', f:rs => rs.slice().sort((a,b) => (b.ps - a.ps) || (a.i - b.i))},
+  left:   {name:'“Left to right” captions first', needs:'caption only', f:rs => rs.slice().sort((a,b) => ((b.g==='LO') - (a.g==='LO')) || (a.i - b.i))},
+  audio:  {name:'Sound does not match the caption, first', needs:'the sound and the caption', f:rs => rs.slice().sort((a,b) => (audioMismatch(b) - audioMismatch(a)) || (b.be - a.be) || (a.i - b.i))},
+  error:  {name:'Caption and position data furthest apart, first', needs:'caption and position data', f:rs => rs.slice().sort((a,b) => (b.be - a.be) || (a.i - b.i))},
+  random: {name:'Random order', needs:'nothing', f:rs => { const a = rs.slice().sort((x,y) => x.i - y.i), rnd = mulberry(20261112); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }},
+  file:   {name:'File order', needs:'nothing', f:rs => rs.slice().sort((a,b) => a.i - b.i)}
+};
+function filtered(){
+  let rs = rowsOf(state.split);
+  if(state.group !== 'all') rs = rs.filter(r => r.g === state.group);
+  if(state.show === 'flag') rs = rs.filter(r => r.cf);
+  if(state.show === 'todo') rs = rs.filter(r => !state.decisions[key(r)]);
+  return rs;
+}
+const budgetRows = () => Math.max(1, Math.floor(state.budgetMin * 60 / Math.max(1, state.secPerRow)));
+const queue = () => ORDERS[state.order].f(filtered());
+
+/* ---------- OVERVIEW ---------- */
+function overview(){
+  const R = D.results[state.split], f = R.funnel, t = R.conflict_types, g = R.by_caption_group, a = R.asymmetry, b = R.baseline, lo = R.left_start;
+  const A = D.audio, ac = A.by_split_clear_rows[state.split];
+  const mmax = Math.max(a.rows_left_to_right.label, a.rows_left_to_right.caption, a.rows_right_to_left.label, a.rows_right_to_left.caption) * 1.1;
+  const ctrl = A.G2;
+  return `
+  <h2>How often do the caption and the position data disagree?</h2>
+  <p class="muted" style="max-width:1000px">Every example has a caption (the text that describes the sound, for example “an engine moving from left to right”) and position data (where the sound was placed, start and end). An example is flagged when the caption and the position data point to opposite sides, at the start or at the end. The sound figures show which side the actual audio is on.</p>
+  <div class="funnel">
+    <div class="tile"><div class="v">${f.rows}</div><div class="l">test examples in this set (from ${f.clips} recordings)</div></div>
+    <div class="tile"><div class="v">${f.eligible_rows}</div><div class="l">examples whose caption states one clear direction, “from … to …” (${f.eligible_clips} recordings)</div></div>
+    <div class="tile"><div class="v">${f.conflict_rows}</div><div class="l">flagged: caption and position data point to opposite sides (${f.conflict_clips} recordings)</div></div>
+    <div class="tile"><div class="v">${ac.follows_coords.k} / ${ac.n}</div><div class="l">clearly flagged examples where the sound is on the position data's side · on the caption's side: ${ac.follows_caption.k} · not judged: ${ac.undetermined.k}</div></div>
+  </div>
+  <div class="grid g4">
+    <div class="card tile"><div class="v">${f1(f.conflict_rate_pct)}%</div><div class="l">of checked examples are flagged (95% interval ${f1(f.conflict_rate_ci95_pct[0])} to ${f1(f.conflict_rate_ci95_pct[1])}%, resampled by recording)</div></div>
+    <div class="card tile"><div class="v">${t.rows_label_opposite} / ${f.conflict_rows}</div><div class="l">flags where the position data's own direction word names the other side</div></div>
+    <div class="card tile"><div class="v">${t.rows_label_front} / ${f.conflict_rows}</div><div class="l">flags where the position data says “front” and the exact angle falls just past the middle</div></div>
+    <div class="card tile"><div class="v">${t.rows_clear_margin_15deg} / ${f.conflict_rows}</div><div class="l">flags that are clear: at least 15° away from straight ahead</div></div>
+  </div>
+  ${flowChart(f, ac)}
+  ${errStrip(rowsOf(state.split))}
+  <div class="grid g2">
+    <div class="card"><h3>Which side is the actual sound on?</h3>
+      <p class="muted small">The ${ac.n} clearly flagged examples of this set. Two microphones work like two ears: a sound on the right reaches the right one first. Measured in the first and the last second of each file.</p>
+      <div class="seg" role="img" aria-label="${ac.follows_coords.k} on the position data's side, ${ac.follows_caption.k} on the caption's side, ${ac.undetermined.k} not judged">
+        <div style="flex:${ac.follows_coords.k};background:var(--reference)" data-tip="On the position data's side: ${ac.follows_coords.k} of ${ac.n}"></div>
+        ${ac.follows_caption.k ? `<div style="flex:${ac.follows_caption.k};background:var(--caption)" data-tip="On the caption's side: ${ac.follows_caption.k} of ${ac.n}"></div>` : ''}
+        <div style="flex:${ac.undetermined.k};background:var(--neutral)" data-tip="Not judged (an endpoint is too quiet): ${ac.undetermined.k} of ${ac.n}"></div>
+      </div>
+      <div class="legend"><span><i class="sw ref"></i>position data's side ${ac.follows_coords.k}</span><span><i class="sw"></i>caption's side ${ac.follows_caption.k}</span><span><i class="sw neu"></i>not judged ${ac.undetermined.k}</span></div>
+      <p class="small muted">Test and validation together: ${A.conflict_clear_rows.follows_coords.k} of ${A.conflict_clear_rows.n} examples (${A.conflict_clear_clips.follows_coords.k} of ${A.conflict_clear_clips.n} recordings) on the position data's side, ${A.conflict_clear_rows.follows_caption.k} on the caption's side. The method was first checked on the unflagged examples, at the ends where caption and position data name the same side: it found that side at ${ctrl.agree} of ${ctrl.endpoints} endpoints (${(100*ctrl.rate).toFixed(1)}%). Automatic measurement of the released files.</p>
+    </div>
+    <div class="card"><h3>What the flagged examples do to a score</h3>
+      <p class="muted small">Average error of a simple rule that does exactly what each caption says. It cannot misread the caption, so its error shows how much the mismatch alone costs.</p>
+      ${bar('All checked examples', b.mae_all_deg, 115, f1(b.mae_all_deg) + '°')}
+      ${bar('Without the flagged examples', b.mae_without_conflict_deg, 115, f1(b.mae_without_conflict_deg) + '°')}
+      ${bar('The flagged examples only', b.mae_conflict_only_deg, 115, f1(b.mae_conflict_only_deg) + '°')}
+      <p class="small muted">The flagged examples are ${f1(f.conflict_rate_pct)}% of the examples and ${f1(b.conflict_share_of_error_pct)}% of this rule's total error (95% interval ${Math.round(b.conflict_share_of_error_ci95_pct[0])} to ${Math.round(b.conflict_share_of_error_ci95_pct[1])}%). It shows how far these examples can move a score.</p>
+    </div>
+    <div class="card"><h3>Which captions get flagged?</h3>
+      <p class="muted small">Share of examples flagged, by the direction the caption states (flagged / all in group).</p>
+      ${bar('Caption: from the left to the right side', g.LO.conflict_rows / g.LO.rows, 0.45, `${pct(g.LO.conflict_rows, g.LO.rows)} <span>${g.LO.conflict_rows}/${g.LO.rows}</span>`)}
+      ${bar('Caption: from the right to the left side', g.MR.conflict_rows / g.MR.rows, 0.45, `${pct(g.MR.conflict_rows, g.MR.rows)} <span>${g.MR.conflict_rows}/${g.MR.rows}</span>`)}
+      ${bar('All other directions', g.REST.conflict_rows / g.REST.rows, 0.45, `${pct(g.REST.conflict_rows, g.REST.rows)} <span>${g.REST.conflict_rows}/${g.REST.rows}</span>`)}
+      <p class="small muted">Captions that go from the left to the right side are ${f1(lo.share_of_eligible_pct)}% of checked examples and hold ${lo.conflict_rows} of the ${f.conflict_rows} flags. This shows where flags concentrate.</p>
+    </div>
+    ${sideHeat(a)}
+    <div class="card"><h3>Movement direction: position data vs. captions</h3>
+      <p class="muted small">Examples that cross from one side to the other, counted by what the position data says and by what the caption says. The captions favour left to right more than the position data do.</p>
+      <div class="legend"><span><i class="sw ref"></i>Position data</span><span><i class="sw"></i>Caption</span></div>
+      ${bar('Left to right · position data', a.rows_left_to_right.label, mmax, a.rows_left_to_right.label + ' rows', 'ref')}
+      ${bar('Left to right · caption', a.rows_left_to_right.caption, mmax, a.rows_left_to_right.caption + ' rows')}
+      ${bar('Right to left · position data', a.rows_right_to_left.label, mmax, a.rows_right_to_left.label + ' rows', 'ref')}
+      ${bar('Right to left · caption', a.rows_right_to_left.caption, mmax, a.rows_right_to_left.caption + ' rows')}
+    </div>
+    <div class="card"><h3>Can flagged examples be predicted from the caption alone?</h3>
+      <p class="muted small">Three predictors, fitted on ${D.predict.train.questions.toLocaleString('en-US')} training examples (never on this set) and scored once here. They see only the caption. “Found in the first 60” counts flagged examples among the first 60 in each predictor's order; chance is about ${f1(D.predict[state.split].chance60)}.</p>
+      <table><tr><th>Predictor</th><th>Found in first 60</th><th>In first 122</th><th>Average precision</th></tr>
+      ${Object.entries(D.predict[state.split].models).map(([k, m]) => `<tr><td>${esc(k.replace(/^M\d /, ''))}</td><td>${m.f60} of ${D.predict[state.split].flagged} <span class="muted small">(95% interval ${Math.round(100 * m.ci60[0])} to ${Math.round(100 * m.ci60[1])}%)</span></td><td>${m.f122}</td><td>${m.ap.toFixed(2)}</td></tr>`).join('')}</table>
+      <p class="small muted">The plan and the code were fixed, with a hash, before any predictor was scored on this set. The intervals overlap: the predictors perform about the same, and each is far ahead of a random order.</p>
+    </div>
+    <div class="card"><h3>How to read these numbers</h3>
+      <ul class="small">
+        <li>A flag means the caption and the position data disagree; the sound figures show which side the sound is on.</li>
+        <li>The sound result is an automatic measurement of which microphone hears the sound first, in the first and last second of each released file.</li>
+        <li>With a 15° margin around straight ahead, ${t.rows_clear_margin_15deg} of the ${f.conflict_rows} flags remain.</li>
+        <li>The scores come from a perfect caption-follower, so they show the effect of the data alone.</li>
+      </ul>
+    </div>
+  </div>`;
+}
+
+function flowChart(f, ac){
+  const W = 1170, T = 16, HB = 196, g = 14, nw = 16, H = T + HB + 24, X = [10, 180, 350, 530, 700, 880];
+  const out = f.rows - f.eligible_rows, unc = f.conflict_rows - ac.n, k1 = ac.follows_coords.k, k2 = ac.follows_caption.k, k3 = ac.undetermined.k;
+  const sA = (HB - g) / f.rows, sB = (HB - 2 * g - 4) / f.conflict_rows;
+  const node = (x, y, h, col, hollow) => `<rect x="${x}" y="${y.toFixed(1)}" width="${nw}" height="${Math.max(2, h).toFixed(1)}" rx="2" fill="${hollow ? '#fff' : col}"${hollow ? ` stroke="${col}" stroke-width="1.5"` : ''}/>`;
+  const rib = (xa, a0, a1, xb, b0, b1, col) => { const m = (xa + nw + xb) / 2; return `<path d="M${xa + nw} ${a0.toFixed(1)} C${m} ${a0.toFixed(1)},${m} ${b0.toFixed(1)},${xb} ${b0.toFixed(1)} L${xb} ${b1.toFixed(1)} C${m} ${b1.toFixed(1)},${m} ${a1.toFixed(1)},${xa + nw} ${a1.toFixed(1)} Z" fill="${col}" fill-opacity=".22"/>`; };
+  const lab = (x, y, n, txt, tip) => `<text x="${x + nw + 8}" y="${(y + 5).toFixed(1)}"${tip ? ` data-tip="${tip}"` : ''}><tspan class="n">${n}</tspan><tspan dx="6">${txt}</tspan></text>`;
+  const G = '#9aa3b2', LG = '#c3cad6', INK = 'var(--ink)';
+  const hEl = f.eligible_rows * sA, hOut = out * sA, hCf = f.conflict_rows * sA, hNc = (f.eligible_rows - f.conflict_rows) * sA;
+  const hClear = ac.n * sB, hUnc = unc * sB, h1 = k1 * sB, h2 = k2 * sB, h3 = k3 * sB, y5b = T + h1 + g, y5c = y5b + Math.max(2, h2) + g;
+  let s = `<svg class="flow" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:1150px;display:block" role="img" aria-label="Flow diagram. ${f.rows} examples in this set; ${f.eligible_rows} checked and ${out} not checked; of the checked, ${f.conflict_rows} flagged and ${f.eligible_rows - f.conflict_rows} not flagged; of the flagged, ${ac.n} clear cases and ${unc} near straight ahead; of the clear cases, ${k1} with the sound on the position data's side, ${k2} on the caption's side and ${k3} too quiet to measure.">`;
+  s += rib(X[0], T, T + hEl, X[1], T, T + hEl, G) + rib(X[0], T + hEl, T + hEl + hOut, X[1], T + hEl + g, T + hEl + g + hOut, LG);
+  s += rib(X[1], T, T + hCf, X[2], T, T + hCf, INK) + rib(X[1], T + hCf, T + hEl, X[2], T + hCf + g, T + hCf + g + hNc, G);
+  s += `<path d="M${X[2] + nw} ${T} L${X[3]} ${T} L${X[3]} ${(T + f.conflict_rows * sB).toFixed(1)} L${X[2] + nw} ${(T + hCf).toFixed(1)} Z" fill="#eef1f6" stroke="#d5dae3" stroke-dasharray="4 4"/>`;
+  s += rib(X[3], T, T + hClear, X[4], T, T + hClear, INK) + rib(X[3], T + hClear, T + hClear + hUnc, X[4], T + hClear + g, T + hClear + g + hUnc, G);
+  s += rib(X[4], T, T + h1, X[5], T, T + h1, 'var(--reference)') + (k2 ? rib(X[4], T + h1, T + h1 + h2, X[5], y5b, y5b + h2, 'var(--caption)') : '') + rib(X[4], T + h1 + h2, T + h1 + h2 + h3, X[5], y5c, y5c + h3, G);
+  s += node(X[0], T, f.rows * sA, G) + node(X[1], T, hEl, G) + node(X[1], T + hEl + g, hOut, LG) + node(X[2], T, hCf, INK) + node(X[2], T + hCf + g, hNc, G);
+  s += node(X[3], T, f.conflict_rows * sB, INK) + node(X[4], T, hClear, INK) + node(X[4], T + hClear + g, hUnc, G) + node(X[5], T, h1, 'var(--reference)') + node(X[5], y5b, h2, 'var(--caption)', !k2) + node(X[5], y5c, h3, G);
+  s += lab(X[0], T + f.rows * sA / 2, f.rows, 'in this set') + lab(X[1], T + hEl / 2, f.eligible_rows, 'checked') + lab(X[1], T + hEl + g + hOut / 2, out, 'not checked', 'The caption has no single clear direction phrase');
+  s += lab(X[2], T + hCf / 2, f.conflict_rows, 'flagged') + lab(X[2], T + hCf + g + hNc / 2, f.eligible_rows - f.conflict_rows, 'not flagged');
+  s += lab(X[3], T + f.conflict_rows * sB / 2, f.conflict_rows, 'flagged') + lab(X[4], T + hClear / 2, ac.n, 'clear cases') + lab(X[4], T + hClear + g + hUnc / 2, unc, 'near the middle', 'A flagged endpoint is less than 15° from straight ahead');
+  s += lab(X[5], T + h1 / 2, k1, `sound on the position data's side`) + lab(X[5], y5b + Math.max(2, h2) / 2, k2, `sound on the caption's side`) + lab(X[5], y5c + h3 / 2, k3, 'too quiet to measure');
+  s += `<text x="${(X[2] + nw + X[3]) / 2}" y="${H - 4}" text-anchor="middle">zoom: the same ${f.conflict_rows}, drawn ${Math.round(sB / sA)}× larger</text></svg>`;
+  return `<div class="card"><h3>From all examples to the ones where the sound was compared</h3>
+    <p class="muted small" style="max-width:1000px">A flow diagram. The height of each block is the number of examples, so the left half shows how small the flagged group is. The right half zooms into the flagged examples and follows them to the sound measurement.</p>${s}</div>`;
+}
+function sideHeat(a){
+  const SIDES = [['L', 'left'], ['C', 'front'], ['R', 'right']];
+  const panel = (title, t) => { const mx = Math.max(...SIDES.flatMap(([p]) => SIDES.map(([c]) => t['label_' + p]['caption_' + c])));
+    return `<div class="heatp"><div class="ht">${title}</div><div class="heat" role="img" aria-label="${title}: position data left, caption right: ${t.label_L.caption_R}; position data right, caption left: ${t.label_R.caption_L}"><div></div>${SIDES.map(([c, cn]) => `<div class="hh">caption: ${cn}</div>`).join('')}` +
+      SIDES.map(([p, pn]) => `<div class="hr">position data: ${pn}</div>` + SIDES.map(([c, cn]) => { const v = t['label_' + p]['caption_' + c], al = v ? 0.07 + 0.8 * v / mx : 0, opp = (p === 'L' && c === 'R') || (p === 'R' && c === 'L');
+        return `<div class="hv${opp ? ' opp' : ''}" style="background:rgba(20,24,31,${al.toFixed(3)});color:${al > 0.45 ? '#fff' : 'var(--ink)'}" data-tip="${title}: the position data says ${pn}, the caption says ${cn}: ${v} examples${opp ? ' · opposite sides' : ''}">${v}</div>`; }).join('')).join('') + `</div></div>`; };
+  const S = a.side_table_start, E = a.side_table_end, tot = t => Object.values(t).reduce((x, y) => x + y, 0);
+  return `<div class="card"><h3>The disagreement runs one way</h3>
+    <p class="muted small">A heatmap of two categories: the side named by the position data's direction word (rows) against the side named by the caption (columns). Each cell counts checked examples of this set; darker means more. Most examples sit on the diagonal, where both name the same side. The outlined cells are the opposite-side cases.</p>
+    <div class="heats">${panel('At the start', S)}${panel('At the end', E)}</div>
+    <p class="small muted">At the start: position data right but caption left in <b style="color:var(--ink)">${S.label_R.caption_L} of ${tot(S.label_R)}</b>; the mirror case (position data left, caption right) in ${S.label_L.caption_R} of ${tot(S.label_L)}. At the end: position data left but caption right in <b style="color:var(--ink)">${E.label_L.caption_R} of ${tot(E.label_L)}</b>; the mirror case in ${E.label_R.caption_L} of ${tot(E.label_R)}. The flag itself uses the exact angle, so a few flags also sit in the “front” row.</p></div>`;
+}
+function errStrip(rs){
+  const W = 1000, L = 124, R = 22, T = 34, band = 124, H = T + band + 92, yb = T + band;
+  const X = v => L + (W - L - R) * Math.max(0, Math.min(180, v)) / 180, rnd = mulberry(20261204);
+  const bins = Array.from({length:12}, (_, i) => { const a = rs.filter(r => Math.min(11, Math.floor(r.be / 15)) === i); return [a.length, a.filter(r => r.cf).length]; });
+  const fl = rs.filter(r => r.cf), un = rs.filter(r => !r.cf), N = rs.length, n30 = bins[0][0] + bins[1][0];
+  const maxU = Math.max(...un.map(r => r.be)), minF = Math.min(...fl.map(r => r.be)), maxF = Math.max(...fl.map(r => r.be));
+  let s = `<svg class="errs" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:1150px;display:block" role="img" aria-label="One dot per example, placed by how many degrees apart the caption and the position data are. ${n30} of ${N} examples are less than 30 degrees apart. Unflagged examples go up to ${f1(maxU)} degrees; flagged examples run from ${f1(minF)} to ${f1(maxF)} degrees.">`;
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${band}" fill="#f7f9fc"/>`;
+  for(let v = 0; v <= 180; v += 15) s += `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${yb + (v % 30 ? 4 : 8)}" stroke="#d5dae3"/>` + (v % 30 ? '' : `<text x="${X(v)}" y="${yb + 25}" text-anchor="middle">${v}°</text>`);
+  s += `<text class="end" x="${L}" y="${T - 12}">0° · same direction</text><text class="end" x="${W - R}" y="${T - 12}" text-anchor="end">180° · exact opposite</text>`;
+  s += rs.slice().sort((a, b) => (a.cf - b.cf) || (a.i - b.i)).map(r => { const y = T + 8 + (band - 16) * rnd();
+    return `<circle cx="${X(r.be).toFixed(1)}" cy="${y.toFixed(1)}" r="${r.cf ? 5 : 3.2}" fill="${r.cf ? 'var(--ink)' : '#9aa3b2'}" ${r.cf ? 'stroke="#fff" stroke-width="1.5"' : 'fill-opacity=".5"'} data-tip="Example ${r.i}: ${f1(r.be)}° apart${r.cf ? ' · flagged' : ''}"/>`; }).join('');
+  s += `<text x="${L - 12}" y="${yb + 54}" text-anchor="end">examples</text><text x="${L - 12}" y="${yb + 78}" text-anchor="end">of them flagged</text>`;
+  bins.forEach(([a, k], i) => { const x = X(15 * i + 7.5); s += `<text class="cnt" x="${x}" y="${yb + 54}" text-anchor="middle">${a}</text><text class="cnt" x="${x}" y="${yb + 78}" text-anchor="middle"${k ? ' font-weight="700"' : ''}>${k}</text>`; });
+  s += `<line x1="${L}" x2="${W - R}" y1="${yb + 61}" y2="${yb + 61}" stroke="#e3e7ee"/></svg>`;
+  return `<div class="card"><h3>How far apart are the caption and the position data, example by example?</h3>
+    <p class="muted small" style="max-width:1000px">Each dot is one checked example of this set. Its left–right place shows how many degrees apart the direction in the caption and the position data are (the average of the start and the end; step 6 calls this the error). Up and down means nothing: the dots are only spread out so that they overlap less. The two rows of numbers count the dots in each 15° slice.</p>
+    <div class="legend"><span><i class="dot" style="background:var(--ink)"></i>flagged: caption and position data name opposite sides</span><span><i class="dot neu"></i>not flagged</span></div>
+    ${s}
+    <p class="small muted" style="max-width:1000px;margin:8px 0 0"><b style="color:var(--ink)">${n30} of ${N}</b> examples are less than 30° apart. The unflagged examples go up to ${f1(maxU)}°. The flagged ones run from ${f1(minF)}° to ${f1(maxF)}°. ${minF < maxU ? `The two groups overlap between ${f1(minF)}° and ${f1(maxU)}° because the flag rule looks at sides (left or right of straight ahead), not at this distance. ` : ''}Descriptive: computed after the data had been seen.</p></div>`;
+}
+
+/* ---------- QUEUE ---------- */
+function queueView(){
+  const q = queue(), n = Math.min(budgetRows(), q.length), all = rowsOf(state.split), tot = all.filter(r => r.cf).length;
+  const inB = q.slice(0, n), found = inB.filter(r => r.cf).length, pool = filtered(), poolFlag = pool.filter(r => r.cf).length, O = ORDERS[state.order];
+  const comp = Object.entries(ORDERS).filter(([k]) => k !== 'file').map(([k, o]) => {
+    const fnd = k === 'random' ? (pool.length ? n * poolFlag / pool.length : 0) : o.f(pool).slice(0, n).filter(r => r.cf).length;
+    const w = Math.max(0, Math.min(100, 100 * fnd / Math.max(1, Math.min(n, poolFlag)))), val = k === 'random' ? 'about ' + f1(fnd) : String(fnd);
+    return `<div class="qrow ${k === state.order ? 'on' : ''}" data-order="${k}" role="button" tabindex="0" data-tip="${esc(o.name)}: ${val} of ${poolFlag} flagged examples among the first ${n}${k === 'random' ? ' (on average)' : ''}. Click to use this order."><div class="qn">${o.name}</div><div class="qneed">needs ${o.needs}</div><div class="bt"><div class="bf ${k === state.order ? '' : 'neu'}" style="width:${w}%"></div></div><div class="bv">${val} <span>of ${poolFlag}</span></div></div>`;
+  }).join('');
+  const rowsHtml = q.map((r, ix) => { const d = state.decisions[key(r)];
+    return `<tr class="pick ${ix >= n ? 'out' : ''} ${ix === n - 1 ? 'cut' : ''}" data-k="${key(r)}"><td>${ix + 1}</td><td>${r.i}</td><td>${esc(r.cap.length > 86 ? r.cap.slice(0, 84) + '…' : r.cap)}</td>
+      <td>${NAME[r.cc[0]]} → ${NAME[r.cc[1]]}</td><td>${NAME[r.lc[0]]} → ${NAME[r.lc[1]]}</td>
+      <td>${r.cf ? '<span class="badge flag">flagged</span>' : ''}</td><td>${audioBadge(r)}</td><td>${d ? `<span class="badge dec">${esc(DEC[d.decision])}</span>` : ''}</td></tr>`; }).join('');
+  return `
+  <h2>Which examples should I check first?</h2>
+  <p class="muted" style="max-width:1200px;margin-bottom:8px">Say how much time you have and pick an order: which examples come first. The dashboard counts how many flagged examples fit in that time.</p>
+  <div class="card qctl"><div class="row">
+    <div class="dmb" id="q_t" style="margin:0"><span>Time you have:</span>${[15, 30, 60].map(m => `<button data-m="${m}" class="${m === state.budgetMin ? 'on' : ''}">${m} minutes</button>`).join('')}</div>
+    <label>or <input id="q_b" type="number" min="1" max="600" value="${state.budgetMin}" style="width:64px"> min</label>
+    <label>at <input id="q_s" type="number" min="5" max="600" value="${state.secPerRow}" style="width:60px"> s each</label>
+    <label>Order <select id="q_o">${Object.entries(ORDERS).map(([k,o]) => `<option value="${k}" ${k===state.order?'selected':''}>${o.name}</option>`).join('')}</select></label>
+  </div></div>
+  <div class="card qres"><h3 id="q_sum">${state.budgetMin} minutes = ${n} examples. In this order, ${found} of the ${poolFlag} flagged examples are among them.</h3>
+    <div class="qsub">Every order, same ${state.budgetMin} minutes: flagged examples reached <span class="muted">(click a row to use that order)</span></div>
+    ${comp}
+    <p class="small muted" style="margin:8px 0 0">Counts over all checkable examples, at ${state.secPerRow} seconds per example (change the time above). Random: the average over many random orders.</p></div>
+  <div class="card" style="padding:6px 8px"><div class="row small" style="margin:6px 4px 8px">
+    <span class="muted">The list in this order. Above the dark line: what fits in your time. Click an example to open it.</span><span class="sp"></span>
+    <label>Caption direction <select id="q_g"><option value="all">all</option><option value="LO" ${state.group==='LO'?'selected':''}>left to right</option><option value="MR" ${state.group==='MR'?'selected':''}>right to left</option><option value="REST" ${state.group==='REST'?'selected':''}>other</option></select></label>
+    <label>Show <select id="q_w"><option value="all">all examples</option><option value="flag" ${state.show==='flag'?'selected':''}>flagged only</option><option value="todo" ${state.show==='todo'?'selected':''}>not yet decided</option></select></label>
+    <span class="muted">(filters change the counts above too)</span></div>
+    <p class="small muted" style="margin:0 4px 6px">${n} of the ${q.length} examples in this list fit (${clipCount(inB)} recordings). In this set, ${tot} of ${all.length} examples are flagged.</p>
+    <table><thead><tr><th>#</th><th>Example</th><th>Caption</th><th>Caption says</th><th>Position data says</th><th>Flag</th><th>Sound (program)</th><th>Decision</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+}
+function audioBadge(r){
+  if(r.ac === 'follows_coords') return '<span class="badge aud">position data\'s side</span>';
+  if(r.ac === 'follows_caption') return '<span class="badge">caption\'s side</span>';
+  if(r.ac === 'undetermined') return '<span class="badge">not judged</span>';
+  const m = audioMismatch(r); return m ? '<span class="badge">differs from caption</span>' : '<span class="muted small">agrees</span>';
+}
+
+/* ---------- EVIDENCE ---------- */
+function micText(ms){ if(ms == null) return '–'; if(Math.abs(ms) < 0.06) return 'both about the same time'; return (ms > 0 ? 'right' : 'left') + ' mic first by ' + Math.abs(ms).toFixed(2) + ' ms'; }
+function measText(r, e){ const s = r.ts ? r.ts[e] : ''; if(s === 'U') return 'too quiet to judge'; if(s === '') return 'not measured';
+  const ms = r.tm[e]; return (s === 'C' ? 'centre' : (s === 'R' ? 'right' : 'left') + ' channel first') + (ms == null ? '' : ' by ' + Math.abs(ms).toFixed(2) + ' ms'); }
+function capDelay(r, e){ return 1000 * r.d / 343 * Math.cos(NOMINAL[r.cc[e]] * Math.PI / 180); }
+function trackSvg(r){
+  if(!r.tk) return '<p class="muted small">No arrival-time track for this row.</p>';
+  const W = 760, H = 250, L = 52, Rm = 14, T = 14, Bm = 34, dur = 0.05 * (r.tk.length + 1), ymax = 0.62;
+  const x = t => L + (W - L - Rm) * t / dur, y = v => T + (H - T - Bm) * (ymax - v) / (2 * ymax);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Arrival-time difference over time for this file">`;
+  s += `<rect x="${x(0)}" y="${T}" width="${x(1) - x(0)}" height="${H - T - Bm}" fill="#eef1f6"/><rect x="${x(dur - 1)}" y="${T}" width="${x(dur) - x(dur - 1)}" height="${H - T - Bm}" fill="#eef1f6"/>`;
+  for(const v of [-0.5, 0, 0.5]) s += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#9aa3b2' : '#e3e8f0'}" stroke-width="1"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v === 0 ? '0' : (v > 0 ? '+' : '−') + '0.5'}</text>`;
+  for(let t = 0; t <= dur; t += 2) s += `<text x="${x(t)}" y="${H - 14}" text-anchor="middle">${t} s</text>`;
+  s += `<text x="${L}" y="${T + 11}" style="font-size:11px">right mic first ↑</text><text x="${L}" y="${H - Bm - 5}" style="font-size:11px">left mic first ↓</text>`;
+  const lv = (a, b, col, dash) => `<line x1="${x(0)}" x2="${x(1)}" y1="${y(a)}" y2="${y(a)}" stroke="${col}" stroke-width="3"/><line x1="${x(dur - 1)}" x2="${x(dur)}" y1="${y(b)}" y2="${y(b)}" stroke="${col}" stroke-width="3"/><line x1="${x(1)}" x2="${x(dur - 1)}" y1="${y(a)}" y2="${y(b)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="${dash}"/>`;
+  s += lv(capDelay(r, 0), capDelay(r, 1), 'var(--caption)', '2 5');
+  s += lv(r.ex[0], r.ex[1], 'var(--reference)', '7 4');
+  r.tk.forEach((v, i) => { if(v == null) return; const t = 0.05 * (i + 1), ms = v / 1000;
+    s += `<circle cx="${x(t).toFixed(1)}" cy="${y(Math.max(-ymax, Math.min(ymax, ms))).toFixed(1)}" r="3.2" fill="var(--audio)" stroke="#fff" stroke-width="1" data-tip="${t.toFixed(2)} s: ${ms > 0 ? 'right' : 'left'} mic first by ${Math.abs(ms).toFixed(2)} ms"/>`; });
+  return s + '</svg>';
+}
+function topView(r){
+  const W = 520, H = 330, cx = 260, cy = 250, P = (a, R) => [cx + R * Math.cos(a * Math.PI / 180), cy - R * Math.sin(a * Math.PI / 180)];
+  const arc = (a0, a1, R, col) => { const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 3)); let d = '';
+    for(let i = 0; i <= n; i++){ const p = P(a0 + (a1 - a0) * i / n, R); d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+    const e = P(a1, R), b = P(a1 - Math.sign(a1 - a0 || 1) * 9, R), ang = Math.atan2(e[1] - b[1], e[0] - b[0]) * 180 / Math.PI, s0 = P(a0, R);
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/><circle cx="${s0[0]}" cy="${s0[1]}" r="7" fill="${col}" stroke="#fff" stroke-width="2"/><polygon points="0,-9 18,0 0,9" fill="${col}" transform="translate(${e[0]},${e[1]}) rotate(${ang})"/>`; };
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Top view of the caption's path and the position data's path">`;
+  s += `<path d="M${P(180, 215).join(' ')} A215 215 0 0 1 ${P(0, 215).join(' ')}" fill="none" stroke="#d5dae3" stroke-width="2"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 215}" stroke="#d5dae3" stroke-dasharray="4 4"/>`;
+  s += arc(NOMINAL[r.cc[0]], NOMINAL[r.cc[1]], 190, 'var(--caption)') + arc(r.ang[0], r.ang[1], 150, 'var(--reference)');
+  if(r.tm) [0, 1].forEach(e => { if(r.tm[e] == null || r.ts[e] === 'U') return; const a = Math.acos(Math.max(-1, Math.min(1, r.tm[e] / 1000 * 343 / r.d))) * 180 / Math.PI, p = P(a, 110);
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="var(--audio)" stroke="#fff" stroke-width="2" data-tip="Measured sound, ${e ? 'last' : 'first'} second: ${measText(r, e)}"/><text x="${p[0]}" y="${p[1] + 4}" text-anchor="middle" style="fill:#fff;font-weight:700">${e ? 'E' : 'S'}</text>`; });
+  s += `<circle cx="${cx}" cy="${cy}" r="12" fill="var(--dark)"/><text x="${cx}" y="${cy + 34}" text-anchor="middle">listener</text><text x="${cx}" y="22" text-anchor="middle">front 90°</text><text x="${P(180, 215)[0] + 14}" y="${cy + 26}" text-anchor="middle">left 180°</text><text x="${P(0, 215)[0] - 14}" y="${cy + 26}" text-anchor="middle">right 0°</text>`;
+  return s + '</svg>';
+}
+function evidence(){
+  const q = queue(); let r = D.rows.find(x => key(x) === state.cur);
+  if(!r || r.s !== state.split){ r = q[0] || rowsOf(state.split)[0]; state.cur = key(r); }
+  const pos = q.findIndex(x => key(x) === state.cur), n = Math.min(budgetRows(), q.length), d = state.decisions[key(r)] || {};
+  const capHtml = esc(r.cap.slice(0, r.sp[0])) + '<mark>' + esc(r.cap.slice(r.sp[0], r.sp[1])) + '</mark>' + esc(r.cap.slice(r.sp[1]));
+  const which = r.sv.map((v, e) => v ? (e ? 'end' : 'start') : null).filter(Boolean);
+  let note, cls = 'note';
+  if(!r.cf){ note = 'The caption and the position data are on the same side at the start and at the end.'; cls = 'note plain'; }
+  else {
+    const kind = r.rt === 'label_front' ? 'The position data says “front”, and its exact angle falls on the other side of straight ahead from the caption.' : 'The caption and the position data name opposite sides.';
+    const U = [0, 1].filter(e => r.sv[e] && r.ts && r.ts[e] === 'U').map(e => e ? 'last' : 'first');
+    if(r.ac === 'follows_coords'){ note = kind + ' The automatic check finds the sound on the position data’s side at every flagged end.'; cls = 'note ok'; }
+    else if(r.ac === 'follows_caption') note = kind + ' The automatic check finds the sound on the caption’s side. Check the file name and the channel order before deciding.';
+    else if(!r.cl) note = kind + ' A flagged end is within 15° of straight ahead, so a left or right call is weak here.';
+    else if(U.length) note = kind + ` The automatic check could not judge this row: the ${U.join(' and ')} second of the file is too quiet. Listen before deciding.`;
+    else note = kind + ' The automatic check is not clear for this row. Listen before deciding.';
+  }
+  const kvrow = (k, a, b) => `<div class="k">${k}</div><div>${a}</div><div>${b}</div>`;
+  return `
+  <div class="row" style="margin-bottom:12px"><button class="btn" id="e_prev">← Previous</button><button class="btn" id="e_next">Next →</button>
+    <span class="muted" id="e_where">${SPLITNAME[r.s]} example ${r.i} · recording ${esc(r.clip)} · ${pos >= 0 ? (pos + 1) + ' of ' + n + ' in queue' + (pos >= n ? ' (outside the budget)' : '') : 'not in the current queue'}</span>
+    ${r.cf ? '<span class="badge flag">caption and position data disagree</span>' : '<span class="badge">no flag</span>'}</div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)">
+   <div>
+    <div class="card"><h3>Caption (the text that describes the sound)</h3><p class="caption">${capHtml}</p>
+      <div class="kv"><div></div><div class="h">Start</div><div class="h">End</div>
+        ${kvrow('Caption says', `<span class="capsay"><i class="dot"></i>${NAME[r.cc[0]]}</span>`, `<span class="capsay"><i class="dot"></i>${NAME[r.cc[1]]}</span>`)}
+        ${kvrow('Position data says', `<span class="capsay"><i class="dot ref"></i>${NAME[r.lc[0]]}</span>`, `<span class="capsay"><i class="dot ref"></i>${NAME[r.lc[1]]}</span>`)}
+        ${kvrow('Position data angle', f1(r.ang[0]) + '°', f1(r.ang[1]) + '°')}
+        ${kvrow('Expected from positions', micText(r.ex[0]), micText(r.ex[1]))}
+        ${kvrow('Measured sound', `<span><i class="dot aud"></i>${measText(r, 0)}</span>`, `<span><i class="dot aud"></i>${measText(r, 1)}</span>`)}
+        ${kvrow('Stated speed', esc(r.spd || '–'), '')}
+      </div>
+      <div class="${cls}" id="e_note">${note}${which.length ? ' Flagged: the ' + which.join(' and the ') + '.' : ''}</div></div>
+    <div class="card"><h3>Which microphone hears the sound first, second by second</h3>
+      <p class="muted small">Two microphones work like two ears. Each dot is one tenth of a second of the file: above the middle line the right microphone hears the sound first, below it the left one. The shaded first and last second are what the automatic check uses. The thick marks there show where the dots should be if the sound follows the position data or the caption; the thin lines join the two ends.</p>
+      <div class="legend"><span><i class="sw aud"></i>measured sound</span><span><i class="sw ref"></i>if the sound follows the position data</span><span><i class="sw"></i>if it follows the caption</span></div>
+      ${trackSvg(r)}</div>
+    <div class="card"><h3>Listen and re-measure (optional, local file)</h3>
+      <p class="muted small">Choose this example's stereo file from your own copy of the BEWO audio. The file is read in the browser only; nothing is uploaded. The tool plays it and measures which channel the sound reaches first in the first and last second.</p>
+      <div class="row"><input type="file" id="e_file" accept=".wav,audio/wav,audio/*"><label><input type="checkbox" id="e_swap"> swap channels</label></div>
+      <p class="small" style="margin-top:8px">Expected file name: <code>${esc(r.an)}.wav</code></p>
+      <div id="e_audio"></div></div>
+   </div>
+   <div>
+    <div class="card"><h3>Top view</h3><p class="muted small">Seen from above, listener at the bottom centre, facing up. Arrows run from start to end. Dots S and E mark the measured sound in the first and last second (two microphones cannot tell front from back).</p>
+      <div class="legend"><span><i class="sw"></i>What the caption says</span><span><i class="sw ref"></i>Position data</span><span><i class="sw aud"></i>Measured sound</span></div>${topView(r)}</div>
+    <div class="card"><h3>Decision</h3>
+      <div class="row" id="e_dec">${Object.entries(DEC).map(([k, v]) => `<button class="btn ${d.decision === k ? 'on' : ''}" data-d="${k}">${v}</button>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><span class="muted">How sure?</span>
+        <button class="btn ${d.confidence === 'sure' ? 'on' : ''}" data-c="sure">Sure</button><button class="btn ${d.confidence === 'unsure' ? 'on' : ''}" data-c="unsure">Not sure</button>
+        <span class="sp"></span><label class="muted">Reviewer ID <input type="text" id="e_rev" value="${esc(state.reviewer)}" style="width:90px"></label></div>
+      <textarea id="e_notein" rows="2" placeholder="Note (optional)" style="width:100%;margin-top:12px">${esc(d.note || '')}</textarea>
+      <p class="small muted" id="e_saved" style="margin:8px 0 0">${d.decision ? 'Saved ' + esc(d.time) + '. ' : ''}A decision is a record. This tool never edits the data.</p></div>
+   </div>
+  </div>`;
+}
+function setDecision(patch){
+  const r = D.rows.find(x => key(x) === state.cur), k = key(r), cur = state.decisions[k] || {};
+  const next = Object.assign({}, cur, patch, {reviewer:state.reviewer, time:new Date().toISOString().slice(0, 19) + 'Z'});
+  if(!next.decision){ return; }
+  state.decisions[k] = next; saveStore(); render();
+}
+
+/* ---------- local audio check (same rule as the Python script) ---------- */
+function parseWav(buf){
+  const v = new DataView(buf); if(v.getUint32(0, false) !== 0x52494646 || v.getUint32(8, false) !== 0x57415645) throw new Error('not a WAV file');
+  let p = 12, fmt = null, data = null;
+  while(p + 8 <= v.byteLength){ const id = v.getUint32(p, false), sz = v.getUint32(p + 4, true);
+    if(id === 0x666d7420) fmt = {tag:v.getUint16(p + 8, true), ch:v.getUint16(p + 10, true), sr:v.getUint32(p + 12, true), bits:v.getUint16(p + 22, true)};
+    if(id === 0x64617461){ data = {off:p + 8, len:Math.min(sz, v.byteLength - p - 8)}; break; }
+    p += 8 + sz + (sz & 1); }
+  if(!fmt || !data) throw new Error('WAV header not understood');
+  if(fmt.ch !== 2) throw new Error('expected 2 channels, got ' + fmt.ch);
+  const bps = fmt.bits / 8, n = Math.floor(data.len / (bps * 2)), a = new Float64Array(n), b = new Float64Array(n);
+  for(let i = 0; i < n; i++){ const o = data.off + i * bps * 2;
+    if(fmt.tag === 3 && fmt.bits === 32){ a[i] = v.getFloat32(o, true); b[i] = v.getFloat32(o + 4, true); }
+    else if(fmt.bits === 16){ a[i] = v.getInt16(o, true) / 32768; b[i] = v.getInt16(o + 2, true) / 32768; }
+    else if(fmt.bits === 24){ a[i] = ((v.getInt8(o + 2) << 16) | v.getUint16(o, true)) / 8388608; b[i] = ((v.getInt8(o + 5) << 16) | v.getUint16(o + 3, true)) / 8388608; }
+    else throw new Error('unsupported sample format'); }
+  return {sr:fmt.sr, a, b};
+}
+function fft(re, im, inv){
+  const n = re.length; for(let i = 1, j = 0; i < n; i++){ let bit = n >> 1; for(; j & bit; bit >>= 1) j ^= bit; j ^= bit; if(i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for(let len = 2; len <= n; len <<= 1){ const ang = (inv ? 2 : -2) * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for(let i = 0; i < n; i += len){ let cr = 1, ci = 0; for(let k = 0; k < len / 2; k++){ const ur = re[i + k], ui = im[i + k], xr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci, xi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
+      re[i + k] = ur + xr; im[i + k] = ui + xi; re[i + k + len / 2] = ur - xr; im[i + k + len / 2] = ui - xi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+}
+function measureLocal(w, swap){
+  const sr = w.sr, a = swap ? w.b : w.a, b = swap ? w.a : w.b, n = Math.round(0.1 * sr), h = Math.round(0.05 * sr), N = a.length, UPS = 32;
+  const starts = []; for(let s = 0; s <= Math.max(0, N - n); s += h) starts.push(s);
+  const rms = starts.map(s => { let e = 0; for(let i = s; i < s + n && i < N; i++) e += (a[i] * a[i] + b[i] * b[i]) / 2; return Math.sqrt(e / n); });
+  const ref = Math.max.apply(null, rms), dur = N / sr; let nfft = 1; while(nfft < 2 * n) nfft <<= 1;
+  const win = new Float64Array(n); for(let i = 0; i < n; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1));
+  function est(which){
+    for(const wlen of [1.0, 2.0]){
+      const t0 = which === 'start' ? 0 : dur - wlen, t1 = which === 'start' ? wlen : dur;
+      const keep = starts.filter((s, i) => ref > 0 && rms[i] >= ref * Math.pow(10, -30 / 20) && (s + n / 2) / sr >= t0 && (s + n / 2) / sr <= t1);
+      if(keep.length >= 3){
+        const Gr = new Float64Array(nfft * UPS), Gi = new Float64Array(nfft * UPS), half = nfft / 2;
+        for(const s of keep){ const ar = new Float64Array(nfft), ai = new Float64Array(nfft), br = new Float64Array(nfft), bi = new Float64Array(nfft);
+          for(let i = 0; i < n; i++){ ar[i] = a[s + i] * win[i]; br[i] = b[s + i] * win[i]; }
+          fft(ar, ai, false); fft(br, bi, false);
+          for(let k = 0; k <= half; k++){ const cr = ar[k] * br[k] + ai[k] * bi[k], ci = ai[k] * br[k] - ar[k] * bi[k], m = Math.sqrt(cr * cr + ci * ci) + 1e-12; Gr[k] += cr / m; Gi[k] += ci / m; } }
+        const M = nfft * UPS; for(let k = 1; k < half; k++){ Gr[M - k] = Gr[k]; Gi[M - k] = -Gi[k]; }
+        fft(Gr, Gi, true);
+        const ms = Math.round(0.0007 * sr * UPS); let best = -Infinity, bk = 0;
+        for(let k = -ms; k <= ms; k++){ const val = Gr[(k + M) % M]; if(val > best){ best = val; bk = k; } }
+        const tau = bk / (sr * UPS); return {tau_ms:tau * 1000, frames:keep.length, side:Math.abs(tau) < 0.00006 ? 'C' : (tau > 0 ? 'R' : 'L')};
+      }
+    }
+    return {tau_ms:null, frames:0, side:'U'};
+  }
+  return {sr, dur, start:est('start'), end:est('end')};
+}
+function showLocal(){
+  const box = $('#e_audio'); if(!box || !state.audioLocal) return; const L = state.audioLocal, r = D.rows.find(x => key(x) === state.cur);
+  if(L.key !== state.cur){ box.innerHTML = ''; return; }
+  let html = `<audio controls src="${L.url}" style="width:100%;margin:8px 0"></audio>`;
+  if(L.error) html += `<div class="note">Could not measure this file: ${esc(L.error)}</div>`;
+  else { const m = measureLocal(L.wav, $('#e_swap').checked), txt = x => x.side === 'U' ? 'too quiet to judge' : (x.side === 'C' ? 'centre' : (x.side === 'R' ? 'right' : 'left') + ' channel first') + (x.tau_ms == null ? '' : ' by ' + Math.abs(x.tau_ms).toFixed(2) + ' ms');
+    const nameOk = L.name.replace(/\.[^.]+$/, '') === r.an;
+    html += `<div class="note ${nameOk ? 'ok' : ''}" id="e_local"><b>This file:</b> first second: ${txt(m.start)} · last second: ${txt(m.end)} · ${m.sr} Hz, ${m.dur.toFixed(1)} s.${nameOk ? '' : ' The file name does not match the expected name for this example.'}</div>`; }
+  box.innerHTML = html;
+}
+
+/* ---------- DECISIONS ---------- */
+const CSVCOLS = ['reviewer_id','time_utc','split','row_id','clip','audio_name','decision','confidence','note','flagged','audio_automatic'];
+function decisionRows(){ return Object.entries(state.decisions).map(([k, d]) => { const r = D.rows.find(x => key(x) === k); return r ? {r, d} : null; }).filter(Boolean).sort((a, b) => a.d.time !== b.d.time ? (a.d.time < b.d.time ? 1 : -1) : (a.r.s !== b.r.s ? (a.r.s < b.r.s ? -1 : 1) : a.r.i - b.r.i)); }
+function csvCell(v){ v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function decisionsCsv(){ return [CSVCOLS.join(',')].concat(decisionRows().map(({r, d}) => [d.reviewer, d.time, r.s, r.i, r.clip, r.an, d.decision, d.confidence || '', d.note || '', r.cf ? 'yes' : 'no', r.ac || ''].map(csvCell).join(','))).join('\r\n') + '\r\n'; }
+function parseCsv(text){ const rows = []; let row = [], cur = '', q = false;
+  for(let i = 0; i < text.length; i++){ const c = text[i];
+    if(q){ if(c === '"'){ if(text[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if(c === '"') q = true; else if(c === ','){ row.push(cur); cur = ''; } else if(c === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; } else if(c !== '\r') cur += c; }
+  if(cur !== '' || row.length){ row.push(cur); rows.push(row); } return rows; }
+function importCsv(text){ const rows = parseCsv(text.replace(/^﻿/, '')); if(!rows.length) return 0; const hd = rows[0], ix = n => hd.indexOf(n); let n = 0;
+  for(const c of rows.slice(1)){ const k = c[ix('split')] + ':' + c[ix('row_id')]; if(!D.rows.some(x => key(x) === k) || !DEC[c[ix('decision')]]) continue;
+    state.decisions[k] = {reviewer:c[ix('reviewer_id')] || '', time:c[ix('time_utc')] || '', decision:c[ix('decision')], confidence:c[ix('confidence')] || '', note:c[ix('note')] || ''}; n++; }
+  saveStore(); return n; }
+function download(name, text, type){ let d = document.getElementById('savebox'); if(!d){ d = document.createElement('div'); d.id = 'savebox'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Export'); document.body.appendChild(d); } d.innerHTML = '<div class="sb"><b></b><p>This link view cannot save files. Copy the text below and paste it into a file with this name. The downloaded dashboard file saves it directly.</p><textarea readonly id="savebox_text"></textarea><div class="row"><button class="btn" id="savebox_copy">Copy</button><button class="btn" id="savebox_close">Close</button><span class="muted" id="savebox_msg"></span></div></div>'; d.querySelector('b').textContent = name; const ta = d.querySelector('textarea'); ta.value = text; const msg = d.querySelector('#savebox_msg'); d.querySelector('#savebox_copy').onclick = () => { const sel = () => { ta.focus(); ta.select(); msg.textContent = 'Selected. Press Ctrl+C or Cmd+C.'; }; if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => { msg.textContent = 'Copied.'; }, sel); else sel(); }; d.querySelector('#savebox_close').onclick = () => d.remove(); }
+function decisions(){
+  const ds = decisionRows();
+  return `<h2>Decision log</h2>
+  <p class="muted" style="max-width:1000px">Decisions are kept in this browser only, as a temporary copy. Export the CSV to keep or share them, and import it to continue elsewhere. The data files are never changed.</p>
+  <div class="card"><div class="row"><button class="btn" id="d_exp">Export decisions (CSV)</button><label class="btn" style="display:inline-block">Import decisions (CSV) <input type="file" id="d_imp" accept=".csv,text/csv" class="hide"></label><span class="sp"></span><span class="muted" id="d_count">${ds.length} decision${ds.length === 1 ? '' : 's'} recorded</span><button class="btn danger" id="d_clear">Clear all</button></div><p class="small muted" id="d_msg" style="margin:8px 0 0"></p></div>
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>Time (UTC)</th><th>Reviewer</th><th>Set</th><th>Example</th><th>Decision</th><th>Sure?</th><th>Flag</th><th>Sound (automatic)</th><th>Note</th></tr></thead><tbody>
+  ${ds.map(({r, d}) => `<tr class="pick" data-k="${key(r)}"><td>${esc(d.time)}</td><td>${esc(d.reviewer)}</td><td>${SPLITNAME[r.s]}</td><td>${r.i}</td><td>${esc(DEC[d.decision])}</td><td>${esc(d.confidence || '')}</td><td>${r.cf ? 'flagged' : ''}</td><td>${audioBadge(r)}</td><td>${esc(d.note || '')}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">No decisions yet. Open an example in the tab One example and record one.</td></tr>'}
+  </tbody></table></div>`;
+}
+
+/* ---------- REPORT ---------- */
+function reportNumbers(split){
+  const rs = rowsOf(split || state.split), mae = x => x.length ? x.reduce((s, r) => s + r.be, 0) / x.length : null;
+  const confirmed = r => { const d = state.decisions[key(r)]; return d && (d.decision === 'caption' || d.decision === 'reference' || d.decision === 'both'); };
+  const sets = [['All checked examples', rs], ['Without the ones a reviewer marked as a mismatch', rs.filter(r => !confirmed(r))], ['Without all flagged examples', rs.filter(r => !r.cf)]];
+  return sets.map(([name, x]) => ({name, rows:x.length, clips:clipCount(x), mae:mae(x)}));
+}
+function report(){
+  const S = reportNumbers(), rs = rowsOf(state.split), dc = {}; Object.keys(DEC).forEach(k => dc[k] = 0);
+  rs.forEach(r => { const d = state.decisions[key(r)]; if(d) dc[d.decision]++; });
+  const nDec = Object.values(dc).reduce((a, b) => a + b, 0), A = D.audio.by_split_clear_rows[state.split];
+  return `<h2>Which score should I report?</h2>
+  <p class="muted" style="max-width:1000px">A test scores a sound by how many degrees it is from the position data, on average: lower is better. These are the scores of the caption-follower from step 6, which puts every sound exactly where its caption says. Report the score with and without the flagged examples, and say how many examples are behind each number.</p>
+  <div class="grid g3">${S.map((s, i) => `<div class="card tile" id="r_${i}"><div class="l" style="margin:0 0 6px">${s.name}</div><div class="v">${s.mae == null ? '–' : f1(s.mae) + '°'}</div><div class="l">${s.rows} examples, from ${s.clips} recordings</div></div>`).join('')}</div>
+  <div class="grid g2">
+    <div class="card"><h3>The three scores on one scale (degrees off, lower is better)</h3>${S.map(s => bar(s.name, s.mae || 0, 30, (s.mae == null ? '–' : f1(s.mae) + '°') + ` <span>${s.rows} examples</span>`)).join('')}
+      <p class="small muted">Leaving examples out makes the score look better and the test smaller. It also removes mostly “left to right” captions, so the test covers less.</p></div>
+    <div class="card"><h3>Decisions recorded in this set</h3>
+      ${nDec ? Object.entries(DEC).map(([k, v]) => bar(v, dc[k], Math.max(1, nDec), String(dc[k]), 'neu')).join('') : '<p class="muted">No decisions recorded yet.</p>'}
+      <p class="small muted">Sound check by a program, clearly flagged examples: ${A.follows_coords.k} of ${A.n} on the position data's side, ${A.follows_caption.k} on the caption's side, ${A.undetermined.k} too quiet to judge.</p></div>
+  </div>
+  <div class="card"><div class="row"><button class="btn" id="r_err">Export flagged examples with decisions (CSV)</button><button class="btn" id="r_txt">Export report text</button></div>
+    <p class="small muted" style="margin:8px 0 0">The list has every flagged example of this set with its caption, position data, sound result and any decision. It is for a talk with the people who maintain the dataset. Nothing in it changes the data.</p></div>`;
+}
+function errataCsv(){
+  const cols = ['split','row_id','clip','audio_name','caption','caption_says','stored_label','start_angle','end_angle','flag_type','at_least_15deg_from_front','audio_automatic','decision','confidence','note'];
+  return [cols.join(',')].concat(rowsOf(state.split).filter(r => r.cf).map(r => { const d = state.decisions[key(r)] || {};
+    return [r.s, r.i, r.clip, r.an, r.cap, NAME[r.cc[0]] + ' to ' + NAME[r.cc[1]], NAME[r.lc[0]] + ' to ' + NAME[r.lc[1]], r.ang[0].toFixed(1), r.ang[1].toFixed(1), r.rt, r.cl ? 'yes' : 'no', r.ac || '', d.decision || '', d.confidence || '', d.note || ''].map(csvCell).join(','); })).join('\r\n') + '\r\n';
+}
+function reportText(){
+  const S = reportNumbers(), R = D.results[state.split], A = D.audio.by_split_clear_rows[state.split];
+  return `Sound Plan Review report · ${SPLITNAME[state.split]} split · BEWO-1M AudioCaps moving sources\nRule: ${D.meta.rule}\n\n` +
+    S.map(s => `${s.name}: ${s.mae == null ? 'n/a' : f1(s.mae) + ' deg'} (${s.rows} examples, ${s.clips} recordings)`).join('\n') +
+    `\n\nFlagged examples (caption and position data on opposite sides): ${R.funnel.conflict_rows} of ${R.funnel.eligible_rows} (${R.funnel.conflict_clips} of ${R.funnel.eligible_clips} recordings).\nAutomatic sound check, clearly flagged examples: ${A.follows_coords.k} of ${A.n} on the position data's side, ${A.follows_caption.k} on the caption's side, ${A.undetermined.k} not judged.\nScores are for a rule that does exactly what each caption says (caption-faithful baseline). They show how far the flagged examples move a score.\n`;
+}
+
+/* ---------- METHOD ---------- */
+function method(){
+  const m = D.meta, A = D.audio, g = A.G2, T = D.results.test.funnel, V = D.results.val.funnel, PR = D.predict.test, PM = PR.models['M1 path table'];
+  const ex = s => Object.entries(D.results[s].funnel.excluded_rows_by_reason).map(([k, v]) => `${v} with ${k}`).join(', ');
+  const num = v => v.toLocaleString('en-US');
+  return `<h2>Method</h2>
+  <div class="mflow" role="list" aria-label="How this was made, in four parts">
+   <div role="listitem"><small>1 · Data</small>The public BEWO-1M set, official files: ${T.rows} test examples, and ${V.rows} in a second set.</div>
+   <div role="listitem"><small>2 · Rule</small>Keep the captions with one clear direction: ${T.eligible_rows} of ${T.rows}. Flag when caption and position data name opposite sides: ${T.conflict_rows}.</div>
+   <div role="listitem"><small>3 · Sound</small>A program measures which ear the sound reaches first. Accuracy ${(100*g.agree/g.endpoints).toFixed(1)}%: the expected side at ${num(g.agree)} of ${num(g.endpoints)} start and end points where the answer is known.</div>
+   <div role="listitem"><small>4 · Prediction</small>A predictor reads only the caption. It learned from ${num(D.predict.train.questions)} other examples and was scored once: ${PM.f60} of ${PR.flagged} in the first 60.</div>
+  </div>
+  <div class="card"><h3>Where each kind of analysis is</h3>
+    <table class="kinds"><tbody>
+     <tr><th>Kind</th><th>Question it answers here</th><th>Where</th></tr>
+     <tr><td>Data preparation</td><td>Which examples can be checked at all? ${T.eligible_rows} of ${T.rows} state one clear direction.</td><td>Step 3 (bottom line); “Which rows are checked” below</td></tr>
+     <tr><td>Exploratory</td><td>Which captions get flagged, and in which direction?</td><td>All the numbers</td></tr>
+     <tr><td>Descriptive</td><td>How many examples disagree (${T.conflict_rows} of ${T.eligible_rows}), and how far apart are the two in each?</td><td>Step 3; the dot chart under All the numbers</td></tr>
+     <tr><td>Diagnostic</td><td>Which side is the sound on, and where did the direction words come from?</td><td>Steps 4 and 5</td></tr>
+     <tr><td>Predictive</td><td>Which examples will disagree, judging from the caption alone?</td><td>Step 7; Review list; All the numbers</td></tr>
+     <tr><td>Prescriptive</td><td>What should be checked first, and how should results be reported?</td><td>Steps 7 and 8; Review list; Report</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card"><h3>What is new here, and related work</h3>
+    <p style="max-width:1100px"><b>What is new.</b> Each example is checked from three sides: the caption, the position data and the measured sound. In the moving-sound test set, ${T.conflict_rows} of ${T.eligible_rows} checkable examples are flagged. In all ${A.by_split_clear_rows.test.follows_coords.k + A.by_split_clear_rows.test.follows_caption.k} clear cases that could be judged, the sound is on the position data's side in ${A.by_split_clear_rows.test.follows_coords.k}. The direction words came in when a language model rewrote the captions, and the flagged examples make ${f1(D.results.test.baseline.conflict_share_of_error_pct)}% of a caption-following rule's error.</p>
+    <table class="lim"><tbody>
+     <tr><th>Topic</th><th>Work</th><th>How this project relates</th></tr>
+     <tr><td>Errors in test sets</td><td>Northcutt, Athalye and Mueller, NeurIPS 2021 (Datasets and Benchmarks)</td><td>Estimated label errors in ten widely used test sets (at least 3.3% on average) and showed that corrected labels can change which model looks best. About half of their machine-flagged candidates were confirmed by people. Here the label is a position, and the released sound can be measured as a third source.</td></tr>
+     <tr><td>Captions written by language models</td><td>WavCaps (Mei et al., IEEE/ACM TASLP 2024); AudioSetCaps (Bai et al., arXiv 2411.18953)</td><td>Large audio-caption sets use language models to write or rewrite captions; AudioSetCaps adds a filter to reduce invented content. Step 5 shows one specific thing such a step can add: a direction the original caption never stated.</td></tr>
+     <tr><td>The data set</td><td>BEWO-1M (Sun et al., ICLR 2025)</td><td>Captions were rewritten with GPT to add position and movement phrases. The paper reports manual checking of the entire test set; the flagged examples are in the released test files.</td></tr>
+     <tr><td>Later use of the test data</td><td>PLACE (arXiv 2610.00630, 2026)</td><td>Evaluates text-to-spatial-audio generation on the BEWO-1M static single-source test split, a different file from the moving-sound set checked here.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="grid g2">
+   <div class="card"><h3>Data</h3>
+    <p>BEWO-1M (Sun et al., ICLR 2025), single moving source, AudioCaps test and validation annotation files from the official release (Hugging Face <code>spw2000/BEWO-1M</code>, <code>BEWO_SD_Annotation_v1</code>). The annotation metadata is distributed under CC-BY 4.0.</p>
+    <p class="small"><code>${esc(m.inputs.test.file)}</code> sha256 <code>${m.inputs.test.sha256}</code><br><code>${esc(m.inputs.val.file)}</code> sha256 <code>${m.inputs.val.sha256}</code></p>
+    <p>This file contains captions, labels, angles and arrival-time measurements. It contains no audio. Audio is only read from a file you choose yourself.</p>
+    <h3 style="margin-top:14px">Which rows are checked</h3>
+    <p>Rows whose caption has exactly one “from X to Y” direction phrase with a left or right word, and no numeric angle, other reference frame or negation. Test: ${T.eligible_rows} of ${T.rows} rows (left out: ${ex('test')}). Validation: ${V.eligible_rows} of ${V.rows} (left out: ${ex('val')}).</p>
+    <h3 style="margin-top:14px">The flag</h3>
+    <p>A row is flagged when, at the start or the end, the reference angle is on the other side of straight ahead (90°) from the caption's word. Angles follow the dataset's documentation: 0° right, 90° front, 180° left. There is no margin around straight ahead; “at least 15° from straight ahead” marks the clearer cases. Rule: ${esc(m.rule)}. Every build stops unless it reproduces 57 of 653 (test) and 24 of 356 (validation).</p>
+    <h3 style="margin-top:14px">The audio measurement</h3>
+    <p>For each checked row, the time difference between the two channels is estimated in the first and the last second of the released file, or the first and last two seconds when that second has fewer than three audible frames (cross-correlation with phase weighting, 0.1-second frames, frames more than 30 dB below the loudest frame ignored). Under 0.06 ms counts as centre; fewer than three audible frames counts as too quiet to judge.</p>
+    <p>The decision rules were fixed before any audio was measured. The channel order was decided on unflagged rows only. On those rows the measured side agrees with caption and path at ${g.agree} of ${g.endpoints} judged endpoints (${(100 * g.rate).toFixed(1)}%; the bar to use the method at all was 90%). Result on the ${A.conflict_clear_rows.n} clearly flagged rows (${A.conflict_clear_clips.n} clips): ${A.conflict_clear_rows.follows_coords.k} on the reference path's side, ${A.conflict_clear_rows.follows_caption.k} on the caption's side, ${A.conflict_clear_rows.undetermined.k} not judged because an endpoint is too quiet.</p>
+    <h3 style="margin-top:14px">The baseline in the report</h3>
+    <p>A rule that outputs the nominal angle of the caption's word (left 180°, front left 135°, front 90°, front right 45°, right 0°). It follows the text exactly and uses no learning, so its error shows what the reference rewards and punishes.</p>
+   </div>
+   <div class="card"><h3>What was checked</h3>
+    <table class="lim"><tbody>
+     <tr><td>The files are the official ones</td><td>Byte-identical</td><td>Both annotation files match the official release; their hashes are shown under Data.</td></tr>
+     <tr><td>The counts can be reproduced</td><td>On every build</td><td>The build stops unless it finds ${T.conflict_rows} of ${T.eligible_rows} (test) and ${V.conflict_rows} of ${V.eligible_rows} (validation).</td></tr>
+     <tr><td>The sound was measured in every checked example</td><td>${(T.eligible_rows + V.eligible_rows).toLocaleString('en-US')} examples</td><td>By a program, on the first and the last second of each file. The decision rules were fixed before any audio was measured.</td></tr>
+     <tr><td>The measurement finds the expected side</td><td>${g.agree.toLocaleString('en-US')} of ${g.endpoints.toLocaleString('en-US')} · ${(100 * g.rate).toFixed(1)}%</td><td>Tried first on examples that are not flagged, where caption and position data agree. The bar to use the method at all was 90%.</td></tr>
+     <tr><td>The flagged captions were read again</td><td>81 and 80 of 81</td><td>A text rule reads every caption. Two language models re-read the 81 flagged captions of both sets: one agreed with the rule on all 81, the other on 80.</td></tr>
+     <tr><td>The captions people first wrote</td><td>${D.story.orig_dir} of ${D.story.orig_checked.toLocaleString('en-US')}</td><td>None contains “left” or “right”: the direction words came in when the captions were rewritten.</td></tr>
+     <tr><td>The same mismatch in the teaching examples</td><td>${D.story.train_flagged.toLocaleString('en-US')} of ${D.story.train_eligible.toLocaleString('en-US')}</td><td>Counted with the same rule.</td></tr>
+     <tr><td>The pattern predicted from the test and validation sets</td><td>41.0% vs 1.5%</td><td>In the teaching examples, “left to right” captions disagree in 1,490 of 3,634 and “right to left” in 21 of 1,419. The prediction and the code were fixed before counting.</td></tr>
+     <tr><td>The prediction</td><td>${PM.f60} of ${PR.flagged} in the first 60</td><td>Plan and code were fixed before scoring, and each set was scored once. A random order finds about ${Math.round(PR.chance60)}.</td></tr>
+    </tbody></table>
+    <h3 style="margin-top:14px">Scope and ethics</h3>
+    <ul>
+     <li>A rule reads every caption, and two language models re-read the 81 flagged ones (81 and 80 agree). A program measures the sound, after a check on 1,370 known points.</li>
+     <li>The flagged examples are a disagreement between caption and position data. Which one to change is a decision for the people who maintain the dataset.</li>
+     <li>What carries over from BEWO-1M to other datasets is the check itself: do the text, the label and the audio of an example describe the same thing?</li>
+     <li>Step 6 uses a perfect caption-follower, so the gap it shows comes from the data alone.</li>
+     <li>The Review list counts flagged examples within a time budget; the time per example can be changed.</li>
+     <li>The flags hold under a stricter rule; see the 15° figures under All the numbers.</li>
+     <li>Ethics: the annotation data is public (CC BY 4.0) and no people were studied. The tool records decisions and never edits the data; audio is read only from a file the user chooses.</li>
+    </ul>
+    <h3 style="margin-top:14px">How to read the pictures</h3>
+    <ul>
+     <li>Steps 2 and 4: each arrow joins a start to an end (for the sound: the first and the last second). In step 4, “Show every measurement” shows the sound through the whole file.</li>
+     <li>Step 3: the flagged squares are grouped at the start, not shown in file order.</li>
+     <li>Step 4: the 15 examples not judged are 9 that are less than 15° from straight ahead where the two disagree (a limit fixed before measuring) and 6 that are too quiet there. All the numbers gives the count for the 48 others.</li>
+     <li>Step 6: “off” is an average over examples. The first card is calculated; the second is counted.</li>
+     <li>Step 8: clicks go to the same log as My decisions.</li>
+     <li>All the numbers: in the dot chart the up–down position is random, and the right half of the flow diagram is drawn larger (marked “zoom”). Intervals resample recordings, because several examples share one.</li>
+    </ul>
+    <h3 style="margin-top:14px">AI use</h3>
+    <p>ChatGPT and Claude were used, mainly for the code and the drafts. The author chose the question, the data and the scope, decided what to claim, and is responsible for the claims.</p>
+    <p class="small muted">Numbers computed ${esc(m.generated)} (<code>results/</code>). Page built from them by <code>code/build_dashboard.py</code>; screens and wording last revised 2026-12-08.</p>
+   </div>
+  </div>
+  <div class="card"><h3>Which chart is used where, and why</h3>
+    <table class="charts"><tbody>
+     <tr><th>Where</th><th>Chart</th><th>What it is for</th><th>Why this form</th></tr>
+     <tr><td>Step 3 (bottom line); All the numbers</td><td>Funnel line; flow diagram</td><td>Flow and part of a whole</td><td>Shows how many examples are left after each filter. In the flow diagram the block height is the count.</td></tr>
+     <tr><td>Step 2</td><td>View from above with motion; one bar on a 0–180° scale</td><td>Position and direction</td><td>The variable is a direction, so it is drawn as a direction. The bar puts “how far apart” on one scale.</td></tr>
+     <tr><td>Step 3</td><td>Unit chart (one square per example); two bars on a 0–100% scale</td><td>Part of a whole; comparing two groups</td><td>57 of 653 is a small part: single squares can be counted, a pie slice could not. The two rates share one scale.</td></tr>
+     <tr><td>Step 4</td><td>Three arrows on one left–right axis; one dot per flagged example; time-series graph on request</td><td>Comparing three sources; part of a whole; change over time</td><td>Caption, position data and sound are drawn on the same axis, so the eye compares positions, not colours. The 57 dots show all flagged examples, including the 15 that could not be judged.</td></tr>
+     <tr><td>Step 5</td><td>Process diagram</td><td>Order of steps</td><td>The cause is an order of events, not a quantity.</td></tr>
+     <tr><td>Step 6</td><td>Two bars on the 0–180° scale of step 2; one bar on a 0–100% scale</td><td>Comparing two groups</td><td>Flagged and other examples are compared in the unit step 2 introduced (degrees apart), so no new unit is needed. The share of the total (8.7% of the examples, 48.4% of the error) is under All the numbers.</td></tr>
+     <tr><td>Step 7</td><td>Cumulative line chart with a random-order baseline</td><td>Change as more examples are looked at</td><td>The gap between the two lines is what the predictor adds.</td></tr>
+     <tr><td>All the numbers</td><td>Dot strip plot; heatmap; bar charts; stacked bar</td><td>Distribution; relationship of two categories; comparison</td><td>Every example is one dot, so the spread and the overlap are visible. The heatmap shows which side pairs occur.</td></tr>
+     <tr><td>Everywhere</td><td>Design rules</td><td>Clarity and access</td><td>One colour per source (caption blue, position data orange, sound green), checked for colour-blind separation; counts in black and grey; labels on the marks, never colour alone; motion can be paused and is off when the device asks for less motion; values on hover; arrow keys move through the steps.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card"><h3>Words used on this page</h3>
+    <p style="margin:0"><b>Caption</b>: the sentence that describes the sound; the text an AI is given. <b>Position data</b>: the reference path a generated sound is compared with (a stored direction word, source positions and start and end angles). <b>Sound</b>: the two-channel audio file released with the example. <b>Example</b>: one row of the annotation file (the files and the README call it an item or a row). <b>Recording</b>: the original clip an example was built from; several examples can share one. <b>Flagged</b>: caption and position data point to opposite sides.</p></div>`;
+}
+
+/* ---------- STORY ---------- */
+function gainsChart(PR, PM){
+  const W = 660, H = 396, L = 62, R = 24, T = 44, B = 52, n = PR.questions, k = PR.flagged, c = PM.curve;
+  const X = v => L + (W - L - R) * v / n, Y = v => H - B - (H - T - B) * v / k;
+  let d = 'M' + X(0) + ' ' + Y(0); for(let i = 0; i < n; i++) d += 'L' + X(i + 1).toFixed(1) + ' ' + Y(c[i]).toFixed(1);
+  const xt = [0, 60, 400, n], yt = [0, 20, 40, k], at = 60, ch = at * k / n;
+  let s = `<svg class="stage gains" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Flagged examples found against examples looked at. The predictor's order finds ${c[at - 1]} of ${k} in the first ${at}; a random order about ${Math.round(ch)}." data-n="${n}" data-k="${k}">`;
+  yt.forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e7ee"/><text x="${L - 10}" y="${Y(v) + 6}" text-anchor="end" class="ax">${v}</text>`; });
+  xt.forEach(v => { s += `<text x="${X(v)}" y="${H - B + 25}" text-anchor="${v === n ? 'end' : 'middle'}" class="ax${v === at ? ' key' : ''}">${v}</text>`; });
+  s += `<text x="${X(at)}" y="${H - B + 47}" text-anchor="middle" class="ax">about 30 minutes</text>`;
+  s += `<text x="${(L + W - R) / 2 + 40}" y="${H - B + 47}" text-anchor="middle" class="ax">examples looked at</text><text x="${L - 46}" y="${T - 20}" class="ax">flagged examples found</text>`;
+  s += `<line x1="${X(at)}" x2="${X(at)}" y1="${Y(0)}" y2="${T}" stroke="#9aa3b2" stroke-dasharray="3 4"/>`;
+  s += `<path d="M${X(0)} ${Y(0)} L${X(n)} ${Y(k)}" stroke="#9aa3b2" stroke-width="2" stroke-dasharray="6 5" fill="none"/><path d="${d}" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
+  s += `<circle cx="${X(at)}" cy="${Y(c[at - 1])}" r="7" fill="var(--ink)" stroke="#fff" stroke-width="2"/><circle cx="${X(at)}" cy="${Y(ch)}" r="6" fill="#9aa3b2" stroke="#fff" stroke-width="2"/>`;
+  s += `<text class="snd lab" x="${X(at) + 14}" y="${Y(c[at - 1]) + 6}" font-weight="700">${c[at - 1]} found</text><text class="snd lab" x="${X(at) + 14}" y="${Y(ch) + 22}" font-weight="700">about ${Math.round(ch)} found</text>`;
+  s += `<text class="snd lab" x="${X(0.66 * n)}" y="${Y(k) + 26}" text-anchor="middle">the predictor's order</text><text class="snd lab" x="${X(0.72 * n) + 12}" y="${Y(0.72 * k) + 34}">a random order</text>`;
+  s += `<line class="xh hide" x1="0" x2="0" y1="${T}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1"/><rect class="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg>`;
+  const sw = (col, dash) => `<svg width="30" height="10" style="vertical-align:1px;margin-right:6px" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="${col}" stroke-width="3"${dash ? ' stroke-dasharray="6 4"' : ''}/></svg>`;
+  return s + `<div class="legend" style="font-size:16px;margin:4px 0 0 54px">` + `<span>${sw('var(--ink)')}looking in the predictor's order</span><span>${sw('#9aa3b2', 1)}looking in a random order (on average)</span></div>`;
+}
+function stage(r, show){
+  const W = 680, H = 372, cx = 340, cy = 292, P = (a, R) => [cx + R * Math.cos(a * Math.PI / 180), cy - R * Math.sin(a * Math.PI / 180)];
+  const arc = (a0, a1, R, col) => { const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 3)); let d = '';
+    for(let i = 0; i <= n; i++){ const p = P(a0 + (a1 - a0) * i / n, R); d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+    const e = P(a1, R), b = P(a1 - Math.sign(a1 - a0 || 1) * 8, R), ang = Math.atan2(e[1] - b[1], e[0] - b[0]) * 180 / Math.PI, s0 = P(a0, R);
+    const pts = []; for(let i = 0; i <= n; i++) pts.push(P(a0 + (a1 - a0) * i / n, R));
+    return {d, pts, svg:`<path d="${d}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/><circle cx="${s0[0]}" cy="${s0[1]}" r="9" fill="${col}" stroke="#fff" stroke-width="2"/><polygon points="-2,-12 22,0 -2,12" fill="${col}" transform="translate(${e[0]},${e[1]}) rotate(${ang})"/>`}; };
+  const moving = show.motion && MOTION_OK && state.motion;
+  const dot = (pts, col, kt) => moving ? [14, 8].map((rad, i) => `<circle class="mv" cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="${rad}" fill="${col}" ${i ? 'stroke="#fff" stroke-width="2"' : 'opacity=".25"'} data-pts="${pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(';')}"${kt ? ` data-kt="${kt.join(';')}"` : ''}/>`).join('') : '';
+  const words = c => NAME[c[0]] + ' to ' + NAME[c[1]];
+  const tag = (x, y, col, txt) => { const w = txt.length * 7.6 + 34; return `<rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="22" rx="11" fill="#fff" stroke="var(--line)"/><circle cx="${x - w / 2 + 14}" cy="${y - 4}" r="5" fill="${col}"/><text x="${x - w / 2 + 25}" y="${y + 1}">${txt}</text>`; };
+  let s = `<svg class="stage top${show.snd ? ' sm' : ''}" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Top view of a listener. ${show.cap ? 'The caption says ' + words(r.cc) + '. ' : ''}${show.key ? 'The position data says ' + words(r.lc) + '. ' : ''}${show.snd ? 'The measured sound starts on the ' + SIDEWORD[r.ts[0]] + ' and ends on the ' + SIDEWORD[r.ts[1]] + '.' : ''}">`;
+  s += `<path d="M${P(180, 262).join(' ')} A262 262 0 0 1 ${P(0, 262).join(' ')} Z" fill="#f4f6f9"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 262}" stroke="#d5dae3" stroke-dasharray="4 5"/>`;
+  s += `<text class="side" x="${cx - 286}" y="${cy + 6}" text-anchor="middle">LEFT</text><text class="side" x="${cx + 286}" y="${cy + 6}" text-anchor="middle">RIGHT</text><text class="side" x="${cx}" y="${cy - 270}" text-anchor="middle">FRONT</text>`;
+  let late = '';
+  if(show.cap){ const A = arc(NOMINAL[r.cc[0]], NOMINAL[r.cc[1]], 228, 'var(--caption)'); s += A.svg; late += dot(A.pts, 'var(--caption)'); }
+  if(show.key){ const A = arc(r.ang[0], r.ang[1], 168, 'var(--reference)'); s += A.svg; late += dot(A.pts, 'var(--reference)'); }
+  if(show.snd && r.tk){ const T = trackPath(r, P, 104); if(T){ s += `<path d="${T.d}" fill="none" stroke="var(--audio)" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`; late += dot(T.pts, 'var(--audio)', T.kt); } }
+  if(show.snd && r.tm) [0, 1].forEach(e => { if(r.tm[e] == null || r.ts[e] === 'U') return; const a = Math.acos(Math.max(-1, Math.min(1, r.tm[e] / 1000 * 343 / r.d))) * 180 / Math.PI, p = P(a, 104);
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="var(--audio)" stroke="#fff" stroke-width="2" data-tip="Measured sound in the ${e ? 'last' : 'first'} second: ${measText(r, e)}"/><text class="snd" x="${p[0] + (p[0] < cx ? -12 : 12)}" y="${p[1] - 21}" text-anchor="${p[0] < cx ? 'start' : 'end'}">sound ${e ? 'ends' : 'starts'}</text>`; });
+  s += `<circle cx="${cx - 21}" cy="${cy}" r="5" fill="var(--dark)"/><circle cx="${cx + 21}" cy="${cy}" r="5" fill="var(--dark)"/><polygon points="${cx - 7},${cy - 17} ${cx},${cy - 29} ${cx + 7},${cy - 17}" fill="var(--dark)"/><circle cx="${cx}" cy="${cy}" r="20" fill="var(--dark)"/><text x="${cx}" y="${cy + 46}" text-anchor="middle">the listener, seen from above</text>`;
+  if(show.cap || show.key) s += `<circle cx="22" cy="${H - 22}" r="10" fill="var(--ink2)"/><text x="40" y="${H - 15}" class="k">= start</text><polygon points="128,${H - 34} 152,${H - 22} 128,${H - 10}" fill="var(--ink2)"/><text x="160" y="${H - 15}" class="k">= end</text>`;
+  return s + late + '</svg>' + (show.motion && MOTION_OK ? `<div class="motionrow"><button class="motionbtn">${state.motion ? 'Pause the motion' : 'Play the motion'}</button><span>${show.snd ? 'Blue and orange: the two stated directions. Green: the sound as measured through the clip.' : (state.motion ? 'The moving dots show the two directions.' : 'Press play to see the two directions move.')}</span></div>` : '');
+}
+function trackPath(r, P, R){
+  const n = r.tk.length, pts = [];
+  const med = i => { const w = []; for(let k = Math.max(0, i - 5); k <= Math.min(n - 1, i + 5); k++) if(r.tk[k] != null) w.push(r.tk[k]); if(w.length < 4) return null; w.sort((a, b) => a - b); return w[w.length >> 1]; };
+  for(let i = 0; i < n; i++){ const v = med(i); if(v == null) continue; pts.push([i / (n - 1), P(Math.acos(Math.max(-1, Math.min(1, v / 1e6 * 343 / r.d))) * 180 / Math.PI, R)]); }
+  if(pts.length < 6) return null;
+  let d = '';
+  pts.forEach(([t, p], i) => { d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); });
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0] - t0 || 1;
+  return {d, pts: pts.map(q => q[1]), kt: pts.map(([t]) => ((t - t0) / t1).toFixed(4))};
+}
+function sideGraph(r){
+  if(!r.tk) return '';
+  const W = 680, H = 318, L = 60, Rm = 22, T = 40, Bm = 12, dur = 0.05 * (r.tk.length + 1), M = 0.62;
+  const x = v => L + (W - L - Rm) * (Math.max(-M, Math.min(M, v)) + M) / (2 * M), y = t => T + (H - T - Bm) * t / dur;
+  let s = `<svg class="stage sideg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Where the sound is, second by second. The caption goes from ${NAME[r.cc[0]]} to ${NAME[r.cc[1]]}, the position data from ${NAME[r.lc[0]]} to ${NAME[r.lc[1]]}, and the measured sound starts on the ${SIDEWORD[r.ts[0]]} and ends on the ${SIDEWORD[r.ts[1]]}.">`;
+  s += `<rect x="${L}" y="${y(0)}" width="${W - L - Rm}" height="${y(1) - y(0)}" fill="#eef1f6"/><rect x="${L}" y="${y(dur - 1)}" width="${W - L - Rm}" height="${y(dur) - y(dur - 1)}" fill="#eef1f6"/>`;
+  s += `<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H - Bm}" stroke="#9aa3b2" stroke-dasharray="3 5"/>`;
+  s += `<text class="side" x="${x(-M) + 4}" y="${T - 14}">LEFT</text><text class="side" x="${x(0)}" y="${T - 14}" text-anchor="middle">CENTRE</text><text class="side" x="${x(M) - 4}" y="${T - 14}" text-anchor="end">RIGHT</text>`;
+  for(let t = 0; t <= dur + 0.01; t += 2) s += `<line x1="${L - 5}" x2="${L}" y1="${y(t)}" y2="${y(t)}" stroke="#9aa3b2"/><text class="ax" x="${L - 9}" y="${y(t) + 4}" text-anchor="end">${t} s</text>`;
+  s += `<text class="ax" x="6" y="${T - 14}">time ↓</text>`;
+  const ln = (a, b, col, dash) => `<line x1="${x(a)}" x2="${x(a)}" y1="${y(0)}" y2="${y(1)}" stroke="${col}" stroke-width="13"/><line x1="${x(b)}" x2="${x(b)}" y1="${y(dur - 1)}" y2="${y(dur)}" stroke="${col}" stroke-width="13"/><line x1="${x(a)}" x2="${x(b)}" y1="${y(1)}" y2="${y(dur - 1)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="${dash}"/>`;
+  s += ln(capDelay(r, 0), capDelay(r, 1), 'var(--caption)', '2 6') + ln(r.ex[0], r.ex[1], 'var(--reference)', '8 5');
+  r.tk.forEach((v, i) => { if(v == null) return; const t = 0.05 * (i + 1), ms = v / 1000;
+    s += `<circle cx="${x(ms).toFixed(1)}" cy="${y(t).toFixed(1)}" r="4" fill="var(--audio)" stroke="#fff" stroke-width="1" data-tip="At ${t.toFixed(1)} s the sound is on the ${Math.abs(ms) < 0.06 ? 'centre line' : ms > 0 ? 'right' : 'left'} (${Math.abs(ms) < 0.06 ? 'both ears at about the same time' : (ms > 0 ? 'right' : 'left') + ' ear first by ' + Math.abs(ms).toFixed(2) + ' ms'})"/>`; });
+  const lab = (v, t, txt, right) => `<text class="snd" x="${x(v) + (right ? -12 : 12)}" y="${y(t) + 5}" text-anchor="${right ? 'end' : 'start'}">${txt}</text>`;
+  s += lab(capDelay(r, 0), 0.5, 'caption: starts ' + NAME[r.cc[0]], capDelay(r, 0) > 0) + lab(capDelay(r, 1), dur - 0.5, 'caption: ends ' + NAME[r.cc[1]], capDelay(r, 1) > 0);
+  s += lab(r.ex[0], 0.5, 'position data: starts ' + NAME[r.lc[0]], r.ex[0] > 0) + lab(r.ex[1], dur - 0.5, 'position data: ends ' + NAME[r.lc[1]], r.ex[1] > 0);
+  { const i5 = Math.min(r.tk.length - 1, Math.round(5 / 0.05) - 1); let v = null; for(let k = i5; k < r.tk.length && v == null; k++) v = r.tk[k]; if(v != null) s += `<text class="snd" x="${x(v / 1000) + (v > 0 ? -14 : 14)}" y="${y(5) + 5}" text-anchor="${v > 0 ? 'end' : 'start'}" font-weight="600">the sound, measured</text>`; }
+  return s + '</svg><p class="fine" style="margin:4px 0 10px 60px">Read it from the top (0 seconds) to the bottom (10 seconds). Each green dot is one measurement of where the sound is. The sound starts and ends on the orange side, not the blue one. Shaded bands: the first and the last second.</p>';
+}
+function miniDir(col, a, b, dash){
+  const X = {L:26, C:75, R:124}, x0 = X[a], x1 = X[b], dir = Math.sign(x1 - x0) || 1;
+  return `<svg class="mdir" viewBox="0 0 150 30" width="150" height="30" role="img" aria-label="from ${SIDEWORD[a] || a} to ${SIDEWORD[b] || b}"><text x="4" y="20">L</text><text x="137" y="20">R</text><line x1="${x0}" y1="15" x2="${x1 - dir * 11}" y2="15" stroke="${col}" stroke-width="5" stroke-linecap="round"${dash ? ' stroke-dasharray="1 9"' : ''}/><circle cx="${x0}" cy="15" r="5.5" fill="${col}"/><polygon points="${x1 - dir * 13},6 ${x1},15 ${x1 - dir * 13},24" fill="${col}"/></svg>`;
+}
+const SD = c => c <= 2 ? 'L' : c >= 4 ? 'R' : 'C';
+const ICON = {
+  text:`<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect x="3" y="5" width="30" height="26" rx="4" fill="#eaf1fc"/><path d="M9 13h18M9 18h18M9 23h11" stroke="var(--caption)" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+  pin:`<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M4 28 A14 14 0 0 1 32 28" fill="none" stroke="#f9d9c8" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="15" r="4.5" fill="var(--reference)"/><circle cx="6" cy="24" r="4.5" fill="none" stroke="var(--reference)" stroke-width="2.4"/><circle cx="18" cy="29" r="3" fill="var(--dark)"/></svg>`,
+  wave:`<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M3 12 q3 -8 6 0 t6 0 t6 0 t6 0 t6 0" fill="none" stroke="var(--audio)" stroke-width="2.4" stroke-linecap="round"/><path d="M3 25 q3 -5 6 0 t6 0 t6 0 t6 0 t6 0" fill="none" stroke="var(--audio)" stroke-width="2.4" stroke-linecap="round" opacity=".6"/></svg>`
+};
+function shareBars(title, rows, aria){
+  return `<div class="pair" role="img" aria-label="${aria}"><div class="pt">${title}</div>` + rows.map(([v, lab]) => `<div class="pl"><b>${f1(v)}%</b> ${lab}</div><div class="pb"><div style="width:${Math.max(0, Math.min(100, v))}%"></div></div>`).join('') + `<div class="psc"><span>0%</span><span>100%</span></div></div>`;
+}
+function more(html){ return `<details class="more"${state.onepage ? ' open' : ''}><summary>More detail</summary><div>${html}</div></details>`; }
+function offBars(rows, aria){
+  return `<div class="pair off" role="img" aria-label="${aria}"><div class="pt">Average degrees off</div>` + rows.map(([v, lab]) => `<div class="pl"><b>${Math.round(v)}°</b> ${lab}</div><div class="pb"><div style="width:${Math.max(0, Math.min(100, 100 * v / 180))}%"></div></div>`).join('') + `<div class="psc"><span>0° · same</span><span>180° · opposite</span></div></div>`;
+}
+function trail(upto){
+  const f = D.results.test.funnel, ac = D.audio.by_split_clear_rows.test, out = f.rows - f.eligible_rows;
+  const B = [[f.rows, 'test examples with a moving sound'], [f.eligible_rows, 'checked: the caption gives one clear direction'], [f.conflict_rows, 'flagged']];
+  return `<div class="trail"><span class="tl">Numbers so far</span>` + B.slice(0, upto).map(([v, txt], i) => `${i ? '<span class="ta">→</span>' : ''}<span class="tb${i === upto - 1 ? ' now' : ''}"><b>${v}</b>${txt}</span>`).join('') + `</div>`;
+}
+function lanes(r, small){
+  const W = 680, L = 214, Rm = 44, T = small ? 44 : 50, rowH = small ? 50 : 56, H = T + 3 * rowH + 8;
+  const X = c => L + (W - L - Rm) * (Math.max(-1, Math.min(1, c)) + 1) / 2, cosd = a => Math.cos(a * Math.PI / 180);
+  const snd = r.ts || ['', ''], sndC = e => (r.tm && r.tm[e] != null && (snd[e] === 'L' || snd[e] === 'R' || snd[e] === 'C')) ? r.tm[e] / 1000 * 343 / r.d : null;
+  const posSide = r.ang.map(a => a > 90 ? 'L' : a < 90 ? 'R' : 'C');
+  const matchPos = [0, 1].every(e => snd[e] === posSide[e]), matchCap = !matchPos && [0, 1].every(e => snd[e] === r.cs[e]);
+  const lane = (i, col, name, words, c0, c1) => { const y = T + rowH * i + rowH / 2 + 8, x0 = c0 == null ? null : X(c0), x1 = c1 == null ? null : X(c1), dir = (x0 != null && x1 != null && Math.sign(x1 - x0)) || 1;
+    let g = `<text x="12" y="${y - 3}" font-weight="700">${name}</text><text x="12" y="${y + 19}" class="lw">${words}</text><line x1="${X(-1)}" x2="${X(1)}" y1="${y}" y2="${y}" stroke="#dfe4ec" stroke-width="7" stroke-linecap="round"/>`;
+    if(x0 != null && x1 != null && Math.abs(x1 - x0) > 34) g += `<line x1="${x0.toFixed(1)}" x2="${(x1 - dir * 18).toFixed(1)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;
+    if(x0 != null) g += `<circle cx="${x0.toFixed(1)}" cy="${y}" r="10" fill="${col}" stroke="#fff" stroke-width="2"/><text class="lw" x="${x0.toFixed(1)}" y="${y - 18}" text-anchor="middle">starts</text>`;
+    if(x1 != null) g += `<polygon points="${(x1 - dir * 22).toFixed(1)},${y - 12} ${x1.toFixed(1)},${y} ${(x1 - dir * 22).toFixed(1)},${y + 12}" fill="${col}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text class="lw" x="${(x1 - dir * 11).toFixed(1)}" y="${y - 18}" text-anchor="middle">ends</text>`;
+    return g; };
+  let s = `<svg class="stage lanes" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Three arrows on one line from left to right. The caption says ${NAME[r.cc[0]]} to ${NAME[r.cc[1]]}. The position data says ${NAME[r.lc[0]]} to ${NAME[r.lc[1]]}. The measured sound starts on the ${SIDEWORD[snd[0]]} and ends on the ${SIDEWORD[snd[1]]}.">`;
+  if(matchPos) s += `<rect x="2" y="${T + rowH + 2}" width="${W - 4}" height="${2 * rowH}" rx="12" fill="#f4f6f9"/>`;
+  s += `<text class="side" x="${X(-1) - 10}" y="26">LEFT</text><text class="side" x="${X(0)}" y="26" text-anchor="middle">STRAIGHT AHEAD</text><text class="side" x="${X(1) + 10}" y="26" text-anchor="end">RIGHT</text>`;
+  s += `<line x1="${X(0)}" x2="${X(0)}" y1="${T - 12}" y2="${T + 3 * rowH + 4}" stroke="#9aa3b2" stroke-dasharray="3 5"/>`;
+  s += lane(0, 'var(--caption)', 'The caption says', `${NAME[r.cc[0]]} → ${NAME[r.cc[1]]}`, cosd(NOMINAL[r.cc[0]]), cosd(NOMINAL[r.cc[1]]));
+  s += lane(1, 'var(--reference)', 'The position data says', `${NAME[r.lc[0]]} → ${NAME[r.lc[1]]}`, cosd(r.ang[0]), cosd(r.ang[1]));
+  s += lane(2, 'var(--audio)', 'The sound, measured', `${SIDEWORD[snd[0]]} → ${SIDEWORD[snd[1]]}`, sndC(0), sndC(1));
+  return s + `</svg><div class="matchrow">${matchPos ? '<span class="ftag ok">✓ The sound starts and ends on the same sides as the position data</span>' : matchCap ? '<span class="ftag">The sound starts and ends on the same sides as the caption</span>' : ''}</div>`;
+}
+function tickMotion(ts){
+  if(state.motion && state.tab === 'story'){
+    const u = (ts % 6000) / 6000, ph = Math.min(1, u / 0.8);
+    document.querySelectorAll('circle.mv').forEach(el => {
+      let M = el._m; if(!M){ const pts = el.dataset.pts.split(';').map(q => q.split(',').map(Number)); const kt = el.dataset.kt ? el.dataset.kt.split(';').map(Number) : pts.map((_, i) => i / (pts.length - 1)); M = el._m = {pts, kt}; }
+      let k = 1; while(k < M.kt.length - 1 && M.kt[k] < ph) k++;
+      const a = M.kt[k - 1], b = M.kt[k], w = b > a ? Math.max(0, Math.min(1, (ph - a) / (b - a))) : 1;
+      el.setAttribute('cx', (M.pts[k - 1][0] + (M.pts[k][0] - M.pts[k - 1][0]) * w).toFixed(1)); el.setAttribute('cy', (M.pts[k - 1][1] + (M.pts[k][1] - M.pts[k - 1][1]) * w).toFixed(1));
+    });
+  }
+  requestAnimationFrame(tickMotion);
+}
+const STEPS = ['The setting', 'Do they agree?', 'Just one?', 'And the sound?', 'Why?', 'So what?', 'What now?', 'Try it'];
+function story(){
+  const T = D.results.test, f = T.funnel, b = T.baseline, lo = T.left_start, ac = D.audio.by_split_clear_rows.test, V = D.results.val.funnel, SX = D.story;
+  const all = rowsOf('test'), ex = all.find(r => r.i === 793 && r.cf) || all.filter(r => r.cl).sort((x, y) => y.be - x.be)[0];
+  const deg = Math.round(ex.be), oneIn = Math.round(f.eligible_rows / f.conflict_rows), num = v => v.toLocaleString('en-US');
+  const sp = Array.isArray(ex.sp) && ex.sp.length === 2 ? ex.sp : null;
+  const cap = sp ? esc(ex.cap.slice(0, sp[0])) + '<mark>' + esc(ex.cap.slice(sp[0], sp[1])) + '</mark>' + esc(ex.cap.slice(sp[1])) : esc(ex.cap);
+  const arrow = c => `<b>${NAME[c[0]]} → ${NAME[c[1]]}</b>`;
+  const says = show => `<div class="says">${show.cap ? `<div><i style="background:var(--caption)"></i>The caption says ${arrow(ex.cc)}</div>` : ''}${show.key ? `<div><i style="background:var(--reference)"></i>The position data says ${arrow(ex.lc)}</div>` : ''}${show.snd ? `<div><i class="rnd" style="background:var(--audio)"></i>The sound, measured: starts <b>${SIDEWORD[ex.ts[0]]}</b>, ends <b>${SIDEWORD[ex.ts[1]]}</b></div>` : ''}</div>`;
+  const N = STEPS.length, n = Math.max(-1, Math.min(N - 1, state.scene));
+  const PR = D.predict.test, PM = PR.models['M1 path table'];
+  const flagged = all.filter(r => r.cf).sort((x, y) => ((y.g === 'LO') - (x.g === 'LO')) || (x.i - y.i)), rest = all.length - flagged.length, others = f.eligible_rows - lo.rows, othersFlag = f.conflict_rows - lo.conflict_rows;
+  const trainPct = Math.round(100 * SX.train_flagged / SX.train_eligible);
+  const dd = e => { const d = Math.abs(NOMINAL[ex.cc[e]] - ex.ang[e]) % 360; return d > 180 ? 360 - d : d; };
+  const apart = Math.abs((dd(0) + dd(1)) / 2 - ex.be) < 0.6 ? `At the start the two are ${Math.round(dd(0))}° apart, at the end ${Math.round(dd(1))}°. The average of these two numbers is ${deg}°.` : `The two are ${deg}° apart (the average of the start and the end).`;
+  const out = f.rows - f.eligible_rows, unclear = f.conflict_rows - ac.n;
+  const nj = unclear + ac.undetermined.k;
+  const scenes = [
+    () => [`How does an AI learn to make sound from a sentence?`, `I opened one example from a public set called BEWO-1M.`, `From examples. Each example has three parts.`,
+      `<p class="lead">Some examples teach the AI. Others are kept aside to test it.</p>`,
+      `<div class="idea"><div class="ibox"><small>Someone types</small>“an engine passing from left to right”</div><div class="farr">→</div><div class="ibox ai"><small>The AI</small>makes the sound</div><div class="farr">→</div><div class="ibox"><small>They should hear</small>a sound that moves left → right${miniDir('var(--ink)', 'L', 'R')}</div></div>
+       <div class="kick" style="margin:18px 0 8px 2px">One example · number ${ex.i}</div>
+       <div class="anat"><div class="fbox c ic">${ICON.text}<div><small>Caption · the sentence that describes the sound</small>“${cap}”</div></div>
+        <div class="fbox r ic">${ICON.pin}<div><small>Position data · where the sound was placed</small>a start point and an end point</div></div>
+        <div class="fbox a ic">${ICON.wave}<div><small>Sound · the audio file</small>one track for each ear</div></div></div>`, 0],
+    () => [`Do the caption and the position data agree?`, `I drew the two directions in one picture, seen from above.`, `In this example they point in opposite directions.`,
+      `<p class="lead">They are <b>${deg}° apart</b>. 0° would be the same direction, 180° the exact opposite.</p>` + more(`${apart}`),
+      says({cap:1, key:1}) + stage(ex, {cap:1, key:1, motion:1}) + `<div class="gauge" role="img" aria-label="${deg} degrees apart out of a possible 180"><div class="gt"><div class="gf" style="width:${100 * ex.be / 180}%"></div><div class="gk" style="left:${100 * ex.be / 180}%"></div><div class="gm" style="left:${100 * ex.be / 180}%">${deg}° apart</div></div><div class="gl"><span>0° · same direction</span><span>180° · exact opposite</span></div></div>`, 0],
+    () => [`Is it just this one example?`, `A program made the same comparison for all ${f.eligible_rows} examples whose caption gives one clear direction.`, `No: ${f.conflict_rows} of ${f.eligible_rows} examples are flagged. That is about 1 in ${oneIn}.`,
+      `<p class="lead"><b>Flagged</b> = the caption says left where the position data says right, or the other way round.</p>` + more(`The rule checks the start and the end. ${out} of the ${f.rows} test examples have no clear direction in the caption and are left out. A second, separate set of BEWO-1M examples gives ${V.conflict_rows} flagged of ${V.eligible_rows}.`),
+      `<div class="dh" style="font-size:15px;color:var(--ink2);margin-bottom:6px">One square = one example. Dark = flagged.</div><div class="waffle" role="img" aria-label="${f.conflict_rows} flagged examples out of ${f.eligible_rows}">${flagged.map(r => `<i class="f" data-k="${key(r)}" data-tip="Example ${r.i}: caption says ${NAME[r.cc[0]]} to ${NAME[r.cc[1]]}, position data says ${NAME[r.lc[0]]} to ${NAME[r.lc[1]]}. Click to open."></i>`).join('')}${'<i></i>'.repeat(rest)}</div>
+       <div class="dirs"><div class="dh" style="font-size:16px;color:var(--ink)">Which captions get flagged? Mostly “left → right”: <b>${lo.conflict_rows} of the ${f.conflict_rows}</b>.</div>
+        <div class="brow" data-tip="${lo.conflict_rows} of ${lo.rows} examples"><div class="bl">Captions that say left → right</div><div class="bt"><div class="bf" style="width:${lo.conflict_rate_inside_pct}%;background:var(--ink)"></div></div><div class="bv">${lo.conflict_rows} of ${lo.rows} · ${f1(lo.conflict_rate_inside_pct)}%</div></div>
+        <div class="brow" data-tip="${othersFlag} of ${others} examples"><div class="bl">All other captions</div><div class="bt"><div class="bf" style="width:${lo.conflict_rate_outside_pct}%;background:var(--ink)"></div></div><div class="bv">${othersFlag} of ${others} · ${f1(lo.conflict_rate_outside_pct)}%</div></div>
+        <div class="brow sc"><div></div><div class="bsc"><span>0%</span><span>100%</span></div><div></div></div></div>`, 3],
+    () => [`Which one does the sound itself match?`, `A program measured the sound itself, after a check on 1,370 known points. A sound on your right reaches your right ear first.`, `The sound matches the position data: ${ac.follows_coords.k} of the ${f.conflict_rows}.`,
+      `<p class="lead">It matches the caption in <b>${ac.follows_caption.k}</b>. ${nj} could not be judged.</p>` + more(`Judged at the points where caption and position data disagree. ${unclear} examples are less than 15° from straight ahead there, too close to call left or right (a rule fixed before measuring). In ${ac.undetermined.k} the file is too quiet at that moment.`),
+      (state.detail && !state.onepage ? sideGraph(ex) + `<div class="detailrow"><button class="linkbtn" id="s_detail">← Back to the simple picture</button></div>` : `<div class="kick" style="margin:0 0 4px 2px">Example ${ex.i} again</div>` + lanes(ex) + (state.onepage ? sideGraph(ex) : `<div class="detailrow"><button class="linkbtn" id="s_detail">Show every measurement</button></div>`) + `<div class="kick" style="margin:6px 0 4px 2px">All ${f.conflict_rows} flagged examples, one dot each · where is the sound?</div><div class="strip" role="img" aria-label="${ac.follows_coords.k} on the position data's side, ${ac.follows_caption.k} on the caption's side, ${nj} could not be judged">
+        <div class="grp"><div class="gh"><b>${ac.follows_coords.k}</b>on the position data's side</div><div class="dots">${'<i></i>'.repeat(ac.follows_coords.k)}</div></div>
+        <div class="grp"><div class="gh"><b>${ac.follows_caption.k}</b>on the caption's side</div><div class="dots">${ac.follows_caption.k ? '<i style="background:var(--caption)"></i>'.repeat(ac.follows_caption.k) : '<span class="gs">none</span>'}</div></div>
+        <div class="grp"><div class="gh"><b>${nj}</b>could not be judged</div><div class="dots">${'<i class="neu"></i>'.repeat(nj)}</div><div class="gs">${unclear} near the middle · ${ac.undetermined.k} too quiet</div></div></div>`), 0],
+    () => [`How did this happen?`, `I read how the data set was made, in its paper. I also checked the captions people first wrote.`, `The direction words were added later, by an AI that rewrites text.`,
+      `<p class="lead">The captions people first wrote have no direction: <b>${SX.orig_dir} of ${num(SX.orig_checked)}</b> contain “left” or “right”.</p><p class="lead">The teaching examples show the same pattern: <b>41.0%</b> of “left to right” captions disagree with the position data, <b>1.5%</b> of “right to left”. This was predicted before counting.</p>`,
+      `<div class="flow">
+        <div class="fbox"><small>Example ${ex.i}: original caption · written by a person</small>“${esc(SX.orig)}”<br><span class="ftag">no direction word</span></div><div class="farr">→</div>
+        <div class="fbox proc"><small>Rewriting</small>An AI that writes text rewrites the caption. It is told the positions.</div><div class="farr">→</div>
+        <div class="fbox c"><small>Caption in example ${ex.i}</small>“… ${sp ? esc(ex.cap.slice(sp[0], sp[1])) : NAME[ex.cc[0]] + ' to ' + NAME[ex.cc[1]]} …”${miniDir('var(--caption)', SD(ex.cc[0]), SD(ex.cc[1]))}<span class="ftag bad">does not match</span></div>
+        <div class="fbox r"><small>Positions · chosen first</small>starts <b>${NAME[ex.lc[0]]}</b>, ends <b>${NAME[ex.lc[1]]}</b>${miniDir('var(--reference)', SD(ex.lc[0]), SD(ex.lc[1]))}</div><div class="farr">→</div>
+        <div class="fbox proc"><small>Making the sound</small>A program puts the sound at those positions.</div><div class="farr">→</div>
+        <div class="fbox a"><small>Sound in example ${ex.i}</small>starts ${SIDEWORD[ex.ts[0]]}, ends ${SIDEWORD[ex.ts[1]]}${miniDir('var(--audio)', ex.ts[0], ex.ts[1])}<span class="ftag ok">matches</span></div>
+       </div>`, 0],
+    () => [`Why does it matter?`, `Take a perfect caption-follower: a rule that puts every sound exactly where its caption says. A test compares it with the position data, so the gap comes from the data alone.`, `It can affect how an AI is tested, taught and used.`,
+      `<p class="lead">On a flagged example, an AI that follows the caption is counted as far off.</p>` + more(`“Off” = how many degrees the AI's sound is from the position data (0° same direction, 180° opposite), averaged over the examples. Added up over all ${f.eligible_rows} examples, the ${f.conflict_rows} flagged ones (${f1(f.conflict_rate_pct)}% of the examples) make ${f1(b.conflict_share_of_error_pct)}% of the total. See All the numbers.`),
+      `<div class="probs">
+        <div class="prob"><div class="pic">${offBars([[b.mae_conflict_only_deg, `the ${f.conflict_rows} flagged examples`], [b.mae_without_conflict_deg, `the ${rest} other examples`]], `Average distance between the caption-follower's sound and the position data: ${Math.round(b.mae_conflict_only_deg)} degrees on the ${f.conflict_rows} flagged examples, ${Math.round(b.mae_without_conflict_deg)} degrees on the ${rest} other examples`)}</div><div><div class="ptag">1 · Testing an AI <span class="chip on">calculated</span></div><p>The caption-follower does what each caption says. The test still counts it as <b>${Math.round(b.mae_conflict_only_deg)}° off</b> on the flagged examples, on average. On the others: <b>${Math.round(b.mae_without_conflict_deg)}°</b>.</p></div></div>
+        <div class="prob"><div class="pic">${shareBars('Flagged in the same way', [[100 * SX.train_flagged / SX.train_eligible, 'of the teaching examples']], `${f1(100 * SX.train_flagged / SX.train_eligible)} percent of the examples used for teaching are flagged in the same way`)}</div><div><div class="ptag">2 · Teaching an AI <span class="chip">counted</span></div><p><b>${num(SX.train_flagged)} of the ${num(SX.train_eligible)}</b> teaching examples have the same mismatch: about ${trainPct} in 100. Every model trained on this data sees them.</p></div></div>
+        <div class="prob"><div class="pic"><div class="pcap" style="text-align:left">typed</div>${miniDir('var(--caption)', 'L', 'R')}<div class="pcap" style="text-align:left;margin-top:4px">heard? maybe the other way</div>${miniDir('var(--neutral)', 'R', 'L', true)}</div><div><div class="ptag">3 · Using the AI <span class="chip dash">possible</span></div><p>Someone types “from left to right” and may get a sound that moves the other way.</p></div></div>
+       </div>`, 0],
+    () => [`What can be done about it?`, `I made a small program, a predictor. It reads only the caption and predicts which examples will be flagged.`, `Check the likely examples first.`,
+      `<p class="lead"><b>Using these examples?</b> Look at the flagged ones first. Report results with and without them.</p><p class="lead"><b>Only have the captions?</b> Follow the predictor's order: its first 60 examples hold <b>${PM.f60} of the ${PR.flagged}</b>. A random order: about&nbsp;${Math.round(PR.chance60)}.</p><p class="lead"><b>Making such examples?</b> Compare each caption with its position data right after rewriting.</p>` + more(`The predictor learned from ${num(D.predict.train.questions)} other examples and was tested once on these ${PR.questions}. 60 examples = about 30 minutes, at 30 seconds each (assumed, not timed).`),
+      gainsChart(PR, PM), 0],
+    () => { const q = ORDERS.model.f(all), nB = Math.min(q.length, Math.floor(state.demoMin * 60 / 30)), found = q.slice(0, nB).filter(r => r.cf).length, chance = nB * f.conflict_rows / f.eligible_rows;
+      const cur = q.find(r => key(r) === state.demoKey) || q[0], k = key(cur), pos = q.indexOf(cur), d = state.decisions[k], S = reportNumbers('test'), sp8 = Array.isArray(cur.sp) && cur.sp.length === 2 ? cur.sp : null;
+      const cap8 = sp8 ? esc(cur.cap.slice(0, sp8[0])) + '<mark>' + esc(cur.cap.slice(sp8[0], sp8[1])) + '</mark>' + esc(cur.cap.slice(sp8[1])) : esc(cur.cap);
+      const short = ['all checked examples', 'without the ones you marked', 'without all flagged examples'];
+      return [`How does this look in use?`, `Pick a time. Click an example. Record what you see.`,
+      `${nB} examples in ${state.demoMin} minutes: ${found} of the ${f.conflict_rows} flagged.`,
+      `<div class="dmb" id="dm_b"><span>Time you have:</span>${[15, 30, 60].map(m => `<button data-m="${m}" class="${m === state.demoMin ? 'on' : ''}">${m} minutes</button>`).join('')}</div>
+       <div class="dm4 dmh"><span>Score of the caption-follower · lower is better</span><button class="linkbtn" data-jump="report">Full report →</button></div>
+       <div class="dmt" id="dm_rep">${S.map((s, i) => `<div class="dmr${i === 1 && s.rows < S[0].rows ? ' chg' : ''}" data-tip="${esc(s.name)}: ${s.rows} examples, ${s.clips} recordings"><b>${s.mae == null ? '–' : f1(s.mae) + '°'}</b><span>${short[i]} · ${s.rows}</span></div>`).join('')}</div>
+       <p class="fine" style="margin-top:6px">Clicks change this report, never the examples.</p>` + more(`The examples come in the predictor's order (step 7), at 30 seconds each; a random order would hold about ${Math.round(chance)}.`),
+      `<div class="dm4 dmh"><span>The first 3 of the ${nB} examples · click one</span><button class="linkbtn" data-jump="queue">Full list →</button></div>
+       <table class="dml"><thead><tr><th>#</th><th>Example</th><th>Caption says</th><th>Position data says</th><th>Check</th><th>Your decision</th></tr></thead><tbody>${q.slice(0, 3).map((r, ix) => `<tr class="dpick${r === cur ? ' on' : ''}" data-k="${key(r)}"><td>${ix + 1}</td><td>${r.i}</td><td>${NAME[r.cc[0]]} → ${NAME[r.cc[1]]}</td><td>${NAME[r.lc[0]]} → ${NAME[r.lc[1]]}</td><td>${r.cf ? '<span class="badge flag">flagged</span>' : '<span class="muted small">same sides</span>'}</td><td>${state.decisions[key(r)] ? `<span class="badge dec">${esc(DEC[state.decisions[key(r)].decision])}</span>` : ''}</td></tr>`).join('')}</tbody></table>
+       <div class="dm4">Example ${cur.i} · number ${pos + 1} in this order</div><p class="dmcap">“${cap8}”</p>` + lanes(cur, true) +
+      `<div class="dmd" id="dm_dec"><span>What do you see?</span>${['caption', 'ok', 'unsure'].map(c => `<button data-d="${c}" data-k="${k}" class="${d && d.decision === c ? 'on' : ''}">${DEC[c]}</button>`).join('')}${d ? `<button class="linkbtn" id="dm_undo" data-k="${k}" style="border-style:dashed">Undo</button>` : ''}</div>`, 0, ['try it', 'How it works', 'What you get']]; }
+  ];
+  const card = (i) => { const [quest, how, head, left, right, tr, lab] = scenes[i](), LB = lab || ['the question', 'How I checked', 'What I found'];
+    return `<div class="story"><div><div class="kick">Step ${i + 1} of ${N} · ${LB[0]}</div><div class="quest">${quest}</div><div class="how"><small>${LB[1]}</small>${how}</div><div class="kick" style="margin-top:16px">${LB[2]}</div><h2>${head}</h2>${left}</div><div>${right}</div>${tr ? trail(tr) : ''}</div>`; };
+  const intro = `<div class="story start"><div><div class="kick">Start · the problem</div>
+      <h2>Some examples tell an AI two different things.</h2>
+      <p class="lead">An AI that turns a sentence into sound learns from examples. In some of them the sentence says “left to right”, but the sound goes from right to left.</p>
+      <div class="kick" style="margin-top:16px">Why it matters</div>
+      <ul class="why"><li><b>Testing</b><span>An AI that follows the sentence can get a bad score.<span class="chip on">calculated in step 6</span></span></li><li><b>Teaching</b><span>An AI may learn a direction the sound does not have.<span class="chip on">counted in step 6</span></span></li><li><b>Using</b><span>A person may get a sound that moves the other way.<span class="chip dash">possible</span></span></li></ul></div>
+    <div><div class="kick" style="margin:0 0 8px 2px">One example from a public set (BEWO-1M) · number ${ex.i}</div>
+      <div class="anat"><div class="fbox c ic">${ICON.text}<div><small>The sentence (caption) says</small>“… ${sp ? esc(ex.cap.slice(sp[0], sp[1])) : NAME[ex.cc[0]] + ' to ' + NAME[ex.cc[1]]} …”${miniDir('var(--caption)', SD(ex.cc[0]), SD(ex.cc[1]))}</div></div>
+        <div class="opp">but</div>
+        <div class="fbox a ic">${ICON.wave}<div><small>The sound, measured by a program</small>starts on the ${SIDEWORD[ex.ts[0]]}, ends on the ${SIDEWORD[ex.ts[1]]}${miniDir('var(--audio)', ex.ts[0], ex.ts[1])}</div></div></div>
+      <div class="whob one"><div><small>Who is this for?</small>People who teach or test an AI with these examples, or who make them. The dashboard helps them decide which examples to check first.</div></div></div></div>`;
+  const top = `<div class="steps" role="tablist" aria-label="Steps"><button data-scene="-1" class="st ${state.onepage ? 'done' : n === -1 ? 'on' : 'done'}"><b></b>Start</button><span class="sarr">›</span>${STEPS.map((t, i) => `<button data-scene="${i}" class="${state.onepage ? 'done' : i === n ? 'on' : i < n ? 'done' : ''}"><b>${i + 1}</b>${t}</button>`).join('<span class="sarr">›</span>')}<span class="sp"></span><button id="s_focus" class="mode" title="Hide the header and tabs (key F). Esc to leave.">${state.focus ? 'Exit (Esc)' : 'Presentation view'}</button><button id="s_mode" class="mode">${state.onepage ? 'Show step by step' : 'Read on one page'}</button></div>`;
+  if(state.onepage) return top + `<div id="sc-1" class="onep">${intro}</div>` + STEPS.map((_, i) => `<div id="sc${i}" class="onep">${card(i)}</div>`).join('');
+  return top + (n < 0 ? intro : card(n)) + `<div class="snav"><button class="go" id="s_prev" ${n === -1 ? 'disabled' : ''}>← Back</button><span class="sp"></span><span class="muted small">${n < 0 ? 'Start' : `${n + 1} of ${N}`}</span><button class="go next" id="s_next" ${n === N - 1 ? 'disabled' : ''}>${n < 0 ? 'Step 1 →' : 'Next →'}</button></div>`;
+}
+
+/* ---------- render & events ---------- */
+const VIEWS = {story, overview, queue:queueView, evidence, decisions, report, method};
+function render(){
+  $('#tabs').innerHTML = TABS.map(([k, n], i) => (i === 1 ? '<span class="tabsep">The dashboard:</span>' : '') + `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${n}</button>`).join('');
+  const rs = rowsOf(state.split);
+  $('#splitinfo').textContent = `${rs.length} examples checked · ${rs.filter(r => r.cf).length} flagged · sound measured automatically on ${rs.filter(r => r.ts).length} examples`;
+  document.querySelector('.bar').classList.toggle('hide', state.tab === 'story' || state.tab === 'method');
+  document.querySelector('.gloss').classList.toggle('hide', ['method', 'queue', 'report'].includes(state.tab));
+  $('#tip').style.display = 'none';
+  document.body.classList.toggle('focus', state.focus && state.tab === 'story');
+  $('#main').innerHTML = VIEWS[state.tab]();
+  wire(); tips();
+}
+function go(k){ state.cur = k; state.tab = 'evidence'; render(); window.scrollTo(0, 0); }
+function wire(){
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+  document.querySelectorAll('tr.pick').forEach(tr => tr.onclick = () => { const k = tr.dataset.k; state.split = k.split(':')[0]; $('#split').value = state.split; go(k); });
+  const on = (id, ev, fn) => { const el = $(id); if(el) el.addEventListener(ev, fn); };
+  on('#s_prev', 'click', () => { state.scene = Math.max(-1, state.scene - 1); state.detail = false; render(); });
+  on('#s_next', 'click', () => { state.scene = Math.min(STEPS.length - 1, state.scene + 1); state.detail = false; render(); });
+  const gsvg = document.querySelector('svg.gains');
+  if(gsvg){ const hit = gsvg.querySelector('.hit'), xh = gsvg.querySelector('.xh'), tip = $('#tip'), c = D.predict.test.models['M1 path table'].curve, n = +gsvg.dataset.n, k = +gsvg.dataset.k;
+    hit.addEventListener('mousemove', e => { const bb = hit.getBoundingClientRect(), q = Math.max(1, Math.min(n, Math.round(n * (e.clientX - bb.left) / bb.width)));
+      const x = +hit.getAttribute('x') + (+hit.getAttribute('width')) * q / n; xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.classList.remove('hide');
+      tip.textContent = `After ${q} examples: the predictor's order finds ${c[q - 1]} of ${k}, a random order about ${(q * k / n).toFixed(1)}`; tip.style.display = 'block';
+      tip.style.left = Math.min(window.innerWidth - 340, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+    hit.addEventListener('mouseleave', () => { xh.classList.add('hide'); tip.style.display = 'none'; }); }
+  document.querySelectorAll('.steps button[data-scene]').forEach(b => b.onclick = () => { state.scene = +b.dataset.scene; state.detail = false; if(state.onepage){ const el = document.getElementById('sc' + state.scene); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); } else render(); });
+  document.querySelectorAll('.motionbtn').forEach(b => b.onclick = () => { state.motion = !state.motion; const y = window.scrollY; render(); window.scrollTo(0, y); });
+  on('#s_detail', 'click', () => { state.detail = !state.detail; const y = window.scrollY; render(); window.scrollTo(0, y); });
+  const keepY = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
+  document.querySelectorAll('#dm_b button').forEach(b => b.onclick = () => { state.demoMin = +b.dataset.m; keepY(); });
+  document.querySelectorAll('tr.dpick').forEach(tr => tr.onclick = () => { state.demoKey = tr.dataset.k; keepY(); });
+  document.querySelectorAll('#dm_dec button[data-d]').forEach(b => b.onclick = () => { state.decisions[b.dataset.k] = {decision:b.dataset.d, reviewer:state.reviewer, time:new Date().toISOString().slice(0, 19) + 'Z'}; saveStore(); keepY(); });
+  on('#dm_undo', 'click', e => { delete state.decisions[e.currentTarget.dataset.k]; saveStore(); keepY(); });
+  document.querySelectorAll('button[data-jump]').forEach(b => b.onclick = () => { state.split = 'test'; $('#split').value = 'test';
+    if(b.dataset.jump === 'queue'){ state.order = 'model'; state.show = 'all'; state.group = 'all'; state.budgetMin = state.demoMin; state.secPerRow = 30; }
+    state.tab = b.dataset.jump; render(); window.scrollTo(0, 0); });
+  on('#s_focus', 'click', () => { state.focus = !state.focus; render(); window.scrollTo(0, 0); });
+  on('#s_mode', 'click', () => { state.onepage = !state.onepage; render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('.waffle i.f').forEach(el => el.onclick = () => { state.split = 'test'; $('#split').value = 'test'; go(el.dataset.k); });
+  document.querySelectorAll('.acts button').forEach(b => b.onclick = () => { state.split = 'test'; $('#split').value = 'test'; const a = b.dataset.act;
+    if(a === 'list'){ state.order = 'check'; state.show = 'all'; state.tab = 'queue'; render(); window.scrollTo(0, 0); }
+    else if(a === 'one'){ const r = rowsOf('test').find(x => x.i === 793 && x.cf) || rowsOf('test').filter(x => x.cl).sort((x, y) => y.be - x.be)[0]; go(key(r)); }
+    else { state.tab = 'report'; render(); window.scrollTo(0, 0); } });
+  on('#q_b', 'change', e => { state.budgetMin = Math.max(1, +e.target.value || 30); render(); });
+  document.querySelectorAll('#q_t button').forEach(b => b.onclick = () => { state.budgetMin = +b.dataset.m; render(); });
+  document.querySelectorAll('.qrow[data-order]').forEach(r => { const pick = () => { state.order = r.dataset.order; render(); }; r.onclick = pick; r.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); } }; });
+  on('#q_s', 'change', e => { state.secPerRow = Math.max(5, +e.target.value || 30); render(); });
+  on('#q_o', 'change', e => { state.order = e.target.value; render(); });
+  on('#q_g', 'change', e => { state.group = e.target.value; render(); });
+  on('#q_w', 'change', e => { state.show = e.target.value; render(); });
+  on('#e_prev', 'click', () => step(-1)); on('#e_next', 'click', () => step(1));
+  document.querySelectorAll('#e_dec button').forEach(b => b.onclick = () => setDecision({decision:b.dataset.d, note:$('#e_notein').value}));
+  document.querySelectorAll('button[data-c]').forEach(b => b.onclick = () => { const cur = state.decisions[state.cur]; if(cur) setDecision({confidence:b.dataset.c, note:$('#e_notein').value}); else { $('#e_saved').textContent = 'Choose a decision first.'; } });
+  on('#e_notein', 'change', e => { if(state.decisions[state.cur]) setDecision({note:e.target.value}); });
+  on('#e_rev', 'change', e => { state.reviewer = e.target.value.trim() || 'R1'; saveStore(); });
+  on('#e_file', 'change', e => { const f = e.target.files[0]; if(!f) return; const rd = new FileReader();
+    rd.onload = () => { if(state.audioLocal && state.audioLocal.url) URL.revokeObjectURL(state.audioLocal.url);
+      const L = {key:state.cur, name:f.name, url:URL.createObjectURL(f)}; try{ L.wav = parseWav(rd.result); }catch(err){ L.error = err.message; } state.audioLocal = L; showLocal(); tips(); };
+    rd.readAsArrayBuffer(f); });
+  on('#e_swap', 'change', () => { showLocal(); });
+  if(state.tab === 'evidence') showLocal();
+  on('#d_exp', 'click', () => download('sound_plan_review_decisions.csv', decisionsCsv()));
+  on('#d_imp', 'change', e => { const f = e.target.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = () => { const n = importCsv(String(rd.result)); render(); $('#d_msg').textContent = `Imported ${n} decision${n === 1 ? '' : 's'} from ${f.name}.`; }; rd.readAsText(f); });
+  on('#d_clear', 'click', e => { const b = e.currentTarget; if(b.dataset.arm === '1'){ state.decisions = {}; saveStore(); render(); } else { b.dataset.arm = '1'; b.textContent = 'Click again to remove all decisions'; } });
+  on('#r_err', 'click', () => download(`sound_plan_review_flagged_rows_${state.split}.csv`, errataCsv()));
+  on('#r_txt', 'click', () => download(`sound_plan_review_report_${state.split}.txt`, reportText(), 'text/plain'));
+}
+function step(d){ const q = queue(); if(!q.length) return; let p = q.findIndex(x => key(x) === state.cur); p = p < 0 ? 0 : Math.max(0, Math.min(q.length - 1, p + d)); state.cur = key(q[p]); render(); }
+function init(){
+  loadStore();
+  $('#split').innerHTML = ['test', 'val'].map(s => `<option value="${s}">${SPLITNAME[s]} (${rowsOf(s).length} examples)</option>`).join('');
+  $('#split').onchange = e => { state.split = e.target.value; state.cur = null; render(); };
+  window.__spr = {state, D, measureLocal, parseWav, decisionsCsv, importCsv, queue, render};
+  if(MOTION_OK) requestAnimationFrame(tickMotion);
+  window.addEventListener('keydown', e => { if(state.tab !== 'story' || state.onepage || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''))) return;
+    if(e.key === 'f' || e.key === 'F'){ state.focus = !state.focus; render(); return; } if(e.key === 'Escape' && state.focus){ state.focus = false; render(); return; }
+    if(e.key === 'ArrowRight'){ state.scene = Math.min(STEPS.length - 1, state.scene + 1); state.detail = false; render(); } else if(e.key === 'ArrowLeft'){ state.scene = Math.max(-1, state.scene - 1); state.detail = false; render(); } });
+  render();
+}
+init();
+</script>
+
+</body></html>
